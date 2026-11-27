@@ -1,0 +1,412 @@
+{
+  "live_url": "https://ground-truth-fkxb2bf5qa-el.a.run.app",
+  "total_duration_s": 137.23,
+  "cues": {
+    "cold_open": 0.0,
+    "title": 8.0,
+    "hook1": 12.0,
+    "hook2": 18.0,
+    "hook3": 23.6,
+    "live_start": 27.8,
+    "briefing": 31.23,
+    "pin1_verdict": 65.43,
+    "xray": 69.7,
+    "director": 80.73,
+    "pin2_verdict": 88.8,
+    "accuse": 93.03,
+    "confession": 97.6,
+    "arch": 106.23,
+    "end_card": 124.73
+  },
+  "wait_cut_times": [
+    31.23,
+    40.8,
+    50.27,
+    58.17,
+    65.43,
+    76.5,
+    88.8,
+    97.6
+  ],
+  "clips": [
+    {
+      "id": "cold_open",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\01_street_crane.mp4",
+      "duration_s": 8.0
+    },
+    {
+      "id": "title_card",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\02_title_card.mp4",
+      "duration_s": 4.0
+    },
+    {
+      "id": "h1_leon",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\h1_leon.mp4",
+      "duration_s": 2.0
+    },
+    {
+      "id": "h1_vera",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\h1_vera.mp4",
+      "duration_s": 2.0
+    },
+    {
+      "id": "h1_ada",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\h1_ada.mp4",
+      "duration_s": 2.0
+    },
+    {
+      "id": "h2_glass",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\h2_glass.mp4",
+      "duration_s": 2.8
+    },
+    {
+      "id": "h2_lobby",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\h2_lobby.mp4",
+      "duration_s": 2.8
+    },
+    {
+      "id": "h3_broken",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\h3_broken.mp4",
+      "duration_s": 4.2
+    },
+    {
+      "id": "01_title",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_01_title.mp4",
+      "duration_s": 3.43
+    },
+    {
+      "id": "02_briefing",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_02_briefing.mp4",
+      "duration_s": 5.23
+    },
+    {
+      "id": "03_turn1_good_cop_ask",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_03_turn1_good_cop_ask.mp4",
+      "duration_s": 4.33
+    },
+    {
+      "id": "03_turn1_good_cop_reply",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_03_turn1_good_cop_reply.mp4",
+      "duration_s": 4.23
+    },
+    {
+      "id": "04_turn2_bad_cop_ask",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_04_turn2_bad_cop_ask.mp4",
+      "duration_s": 5.23
+    },
+    {
+      "id": "04_turn2_bad_cop_reply",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_04_turn2_bad_cop_reply.mp4",
+      "duration_s": 4.27
+    },
+    {
+      "id": "05_turn3_bluff_ask",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_05_turn3_bluff_ask.mp4",
+      "duration_s": 3.63
+    },
+    {
+      "id": "05_turn3_bluff_reply",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_05_turn3_bluff_reply.mp4",
+      "duration_s": 4.23
+    },
+    {
+      "id": "06_pin1_select",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_06_pin1_select.mp4",
+      "duration_s": 3.03
+    },
+    {
+      "id": "06_pin1_verdict",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_06_pin1_verdict.mp4",
+      "duration_s": 4.27
+    },
+    {
+      "id": "checker_xray",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_checker_xray.mp4",
+      "duration_s": 1.8
+    },
+    {
+      "id": "08_turn4_press_ask",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_08_turn4_press_ask.mp4",
+      "duration_s": 5.0
+    },
+    {
+      "id": "08_turn4_press_reply",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_08_turn4_press_reply.mp4",
+      "duration_s": 4.23
+    },
+    {
+      "id": "07_director_twist",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_07_director_twist.mp4",
+      "duration_s": 5.03
+    },
+    {
+      "id": "09_pin2_select",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_09_pin2_select.mp4",
+      "duration_s": 3.03
+    },
+    {
+      "id": "09_pin2_verdict",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_09_pin2_verdict.mp4",
+      "duration_s": 4.23
+    },
+    {
+      "id": "10_breaking_accuse",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_10_breaking_accuse.mp4",
+      "duration_s": 4.57
+    },
+    {
+      "id": "11_confession",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\gp_11_confession.mp4",
+      "duration_s": 8.63
+    },
+    {
+      "id": "arch_card",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\arch_card_caps.mp4",
+      "duration_s": 18.5
+    },
+    {
+      "id": "end_card",
+      "file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\_build_work\\end_card_caps.mp4",
+      "duration_s": 12.5
+    }
+  ],
+  "narration": [
+    {
+      "id": "v01_open",
+      "start_s": 0.7,
+      "max_end_s": 7.7,
+      "text": "A rain-soaked city. A fresh crime every night. Zero scripted dialogue.",
+      "speed": 0.96
+    },
+    {
+      "id": "v02_title",
+      "start_s": 8.4,
+      "max_end_s": 11.8,
+      "text": "This is Ground Truth.",
+      "speed": 0.96
+    },
+    {
+      "id": "v03_hook1",
+      "start_s": 12.25,
+      "max_end_s": 17.8,
+      "text": "Three Gemini suspects. Each sees only their own slice of the night.",
+      "speed": 0.96
+    },
+    {
+      "id": "v04_hook2",
+      "start_s": 18.25,
+      "max_end_s": 23.4,
+      "text": "One hidden timeline, verified minute by minute on the server.",
+      "speed": 0.96
+    },
+    {
+      "id": "v05_hook3",
+      "start_s": 23.85,
+      "max_end_s": 27.6,
+      "text": "Everyone hides a secret. Everyone lies.",
+      "speed": 0.96
+    },
+    {
+      "id": "v06_live_case",
+      "start_s": 28.1,
+      "max_end_s": 36.27,
+      "text": "We are playing live on Cloud Run. The Case Architect just built a fresh murder in Vespera with gemini-4-neon.",
+      "speed": 0.96
+    },
+    {
+      "id": "v07_turn1",
+      "start_s": 36.77,
+      "max_end_s": 44.83,
+      "text": "We type a real question under Good Cop. Miriam answers from her isolated memory, and her alibi pins straight to the board.",
+      "speed": 0.96
+    },
+    {
+      "id": "v08_turn2",
+      "start_s": 45.33,
+      "max_end_s": 54.33,
+      "text": "Bad Cop ramps up the pressure, but stress stays capped at sixty until we prove lies on the board. Confessions cannot be prompt-hacked.",
+      "speed": 0.96
+    },
+    {
+      "id": "v09_turn3",
+      "start_s": 54.83,
+      "max_end_s": 62.2,
+      "text": "On turn three we bluff a second suspect, launching the Adaptive Director asynchronously outside the case lock.",
+      "speed": 0.96
+    },
+    {
+      "id": "v10_checker",
+      "start_s": 62.65,
+      "max_end_s": 71.35,
+      "text": "On the Evidence Board, we pin her denial against the blood-smeared elevator button. The Contradiction Checker stamps a proven lie in neon red.",
+      "speed": 0.96
+    },
+    {
+      "id": "v11_director",
+      "start_s": 71.8,
+      "max_end_s": 85.57,
+      "text": "Back in the room, her pulse races \u2014 and the Adaptive Director drops a live Precinct Dispatch with a whispered clash from the holding cell.",
+      "speed": 0.96
+    },
+    {
+      "id": "v12_pin2",
+      "start_s": 86.02,
+      "max_end_s": 92.88,
+      "text": "One more contradiction pinned on the board, and two proven lies unlock her breaking point.",
+      "speed": 0.96
+    },
+    {
+      "id": "v13_confession",
+      "start_s": 93.33,
+      "max_end_s": 105.93,
+      "text": "Cornered at breaking point, we accuse Miriam. Gemini Four Neon delivers an earned confession and reveals the full hidden timeline.",
+      "speed": 0.96
+    },
+    {
+      "id": "v14_arch",
+      "start_s": 106.63,
+      "max_end_s": 124.43,
+      "text": "Under the hood, a zero-build browser client talks to FastAPI on Google Cloud Run with SAIF guardrails and versioned locks. Four specialist agents share one model \u2014 gemini-4-neon at medium thinking with strict Pydantic schemas \u2014 backed by atomic Cloud Firestore persistence.",
+      "speed": 0.96
+    },
+    {
+      "id": "v15_end",
+      "start_s": 125.53,
+      "max_end_s": 131.53,
+      "text": "Ground Truth is live on Cloud Run today. Open a case and break the alibi.",
+      "speed": 0.96
+    }
+  ],
+  "captions": [
+    {
+      "start_s": 0.0,
+      "end_s": 8.0,
+      "text": "A rain-soaked city. A new murder every game. Zero scripted dialogue."
+    },
+    {
+      "start_s": 8.3,
+      "end_s": 11.8,
+      "text": "GROUND TRUTH \u2014 multi-agent noir interrogation on Gemini 4 Neon."
+    },
+    {
+      "start_s": 12.0,
+      "end_s": 18.0,
+      "text": "Three isolated Gemini suspects \u2014 each knows only what they saw."
+    },
+    {
+      "start_s": 18.0,
+      "end_s": 23.6,
+      "text": "One hidden minute-by-minute timeline \u2014 never sent to the browser."
+    },
+    {
+      "start_s": 23.6,
+      "end_s": 27.8,
+      "text": "Everyone hides a secret. Everyone lies. Break the killer with proof."
+    },
+    {
+      "start_s": 27.8,
+      "end_s": 31.23,
+      "text": "Live on Cloud Run \u2014 every line is a real gemini-4-neon call."
+    },
+    {
+      "start_s": 31.23,
+      "end_s": 36.47,
+      "text": "Case Architect generated 'THE MEZZANINE CHORD' in Vespera (wait cut)."
+    },
+    {
+      "start_s": 36.47,
+      "end_s": 40.8,
+      "text": "Typing a live detective question under Good Cop to draw out an alibi."
+    },
+    {
+      "start_s": 40.8,
+      "end_s": 45.03,
+      "text": "Miriam Thorne replies in character \u2014 her alibi pins to the board (wait cut)."
+    },
+    {
+      "start_s": 45.03,
+      "end_s": 50.27,
+      "text": "Switching to Bad Cop and confronting Miriam with forensic evidence."
+    },
+    {
+      "start_s": 50.27,
+      "end_s": 54.53,
+      "text": "Bad Cop raises pressure \u2014 stress caps at 60 until lies are proven (wait cut)."
+    },
+    {
+      "start_s": 54.53,
+      "end_s": 58.17,
+      "text": "Bluffing a second suspect \u2014 Turn 3 spawns the async Adaptive Director."
+    },
+    {
+      "start_s": 58.17,
+      "end_s": 62.4,
+      "text": "The Director runs outside the case lock so turns never stall (wait cut)."
+    },
+    {
+      "start_s": 62.4,
+      "end_s": 65.43,
+      "text": "Pairing Miriam's denial against the blood-smeared elevator call button."
+    },
+    {
+      "start_s": 65.43,
+      "end_s": 71.5,
+      "text": "Checker verdict in neon red: PROVEN LIE + red string (wait cut)."
+    },
+    {
+      "start_s": 71.5,
+      "end_s": 76.5,
+      "text": "Confronting Miriam with the UV-lit monogrammed silk fiber."
+    },
+    {
+      "start_s": 76.5,
+      "end_s": 80.73,
+      "text": "Her pulse is racing as she tries to explain away the silk fiber (wait cut)."
+    },
+    {
+      "start_s": 80.73,
+      "end_s": 85.77,
+      "text": "Live Adaptive Director dispatch and holding-cell whisper arrived on Cloud Run."
+    },
+    {
+      "start_s": 85.77,
+      "end_s": 88.8,
+      "text": "Pinning her reading-room alibi against the mezzanine elevator forensics."
+    },
+    {
+      "start_s": 88.8,
+      "end_s": 93.03,
+      "text": "2/2 PROVEN LIES \u2014 Miriam Thorne hits Breaking point (wait cut)."
+    },
+    {
+      "start_s": 93.03,
+      "end_s": 97.6,
+      "text": "Cornered at 100 stress in neon red \u2014 presenting the final accusation."
+    },
+    {
+      "start_s": 97.6,
+      "end_s": 106.23,
+      "text": "CONFESSION EARNED \u2014 hidden timeline & secrets revealed (wait cut)."
+    },
+    {
+      "start_s": 106.53,
+      "end_s": 112.43,
+      "text": "Zero-build browser UI talks to FastAPI on Cloud Run with SAIF guardrails & OCC locks."
+    },
+    {
+      "start_s": 112.63,
+      "end_s": 118.83,
+      "text": "Four specialist agents share one model: gemini-4-neon at medium thinking."
+    },
+    {
+      "start_s": 119.03,
+      "end_s": 124.43,
+      "text": "Atomic Cloud Firestore persistence \u00b7 34 tests \u00b7 96.4% branch coverage."
+    },
+    {
+      "start_s": 125.33,
+      "end_s": 133.23,
+      "text": "Play live now on Cloud Run: https://ground-truth-fkxb2bf5qa-el.a.run.app"
+    }
+  ]
+}
