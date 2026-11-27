@@ -41,13 +41,14 @@ def reset(frames, res=(1280, 720)):
     sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = 0.8
     ee = sc.eevee
-    for k, v in (("taa_render_samples", 24), ("use_raytracing", True), ("volumetric_end", 120.0),
-                 ("volumetric_tile_size", "2"), ("volumetric_samples", 128), ("volumetric_shadow_samples", 48), ("use_volumetric_shadows", True),
-                 ("use_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 8)):
+    for k, v in (("taa_render_samples", 20), ("use_raytracing", True), ("volumetric_end", 120.0),
+                 ("volumetric_tile_size", "4"), ("volumetric_samples", 64), ("volumetric_shadow_samples", 24),
+                 ("volumetric_sample_distribution", 0.85), ("use_volumetric_shadows", True),
+                 ("use_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 6)):
         if hasattr(ee, k):
             setattr(ee, k, v)
     if hasattr(ee, "ray_tracing_options"):
-        ee.ray_tracing_options.resolution_scale = "1"
+        ee.ray_tracing_options.resolution_scale = "2"
     return sc
 
 
@@ -531,8 +532,8 @@ def rain(area_center, area_size, height=14, count=9000, frames=200, drop_len=0.1
     nt = m.node_tree
     nt.nodes.remove(nt.nodes["Principled BSDF"])
     tr, tl, gl = (nt.nodes.new(t) for t in ("ShaderNodeBsdfTransparent", "ShaderNodeBsdfTranslucent", "ShaderNodeBsdfGlossy"))
-    tl.inputs["Color"].default_value = (0.42, 0.44, 0.46, 1)
-    gl.inputs["Color"].default_value = (0.26, 0.26, 0.28, 1)
+    tl.inputs["Color"].default_value = (0.30, 0.31, 0.33, 1)
+    gl.inputs["Color"].default_value = (0.20, 0.20, 0.22, 1)
     gl.inputs["Roughness"].default_value = 0.05
     a1, a2 = nt.nodes.new("ShaderNodeAddShader"), nt.nodes.new("ShaderNodeAddShader")
     nt.links.new(tl.outputs[0], a1.inputs[0])
@@ -569,6 +570,30 @@ def unlit_by(light, names=("Rain", "Splashes")):
     light.light_linking.receiver_collection = coll
     for co in coll.collection_objects:
         co.light_linking.link_state = "EXCLUDE"
+
+
+def light_link_only(light, objs, volume_factor=0.0):
+    """Restrict `light` strictly to `objs` (LGT-08/LGT-13) so character keys never splash circles on walls."""
+    meshes = [o for o in objs if o is not None and o.type == "MESH"]
+    if not meshes:
+        return
+    coll = bpy.data.collections.new(light.name + "_only")
+    for o in meshes:
+        if o.name not in coll.objects:
+            coll.objects.link(o)
+    light.light_linking.receiver_collection = coll
+    for co in coll.collection_objects:
+        co.light_linking.link_state = "INCLUDE"
+    if hasattr(light.data, "volume_factor"):
+        light.data.volume_factor = volume_factor
+
+
+def character_meshes(root):
+    """Return every renderable MESH object belonging to a character rig/body hierarchy."""
+    if root is None:
+        return []
+    out = [o for o in [root, *root.children_recursive] if o.type == "MESH" and not o.hide_render]
+    return out
 
 
 def render(out, name, still=None):

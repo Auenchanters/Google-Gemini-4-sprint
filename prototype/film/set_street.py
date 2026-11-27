@@ -55,20 +55,23 @@ def build_street(frames):
             x = side * (W / 2 + 6 + k * 12)
             gt.box(f"Nbr_{side}_{k}", (x, Y + 0.5 + random.uniform(-1, 1), h / 2), (11.5, 2, h), concrete)
 
-    # grazing uplights from the pavement: hard light raking up the brick (noir motivated key)
-    # one between every pair of window columns, cones overlapping: an even wash with soft scallops at the base
-    # (three far-apart uplights left dark triangles between their cones)
-    # mounted on the ledge of the concrete base (from the pavement the base itself shadows the brick)
-    for col in range(-5, 5):
-        x = col * 2.3 + 1.15
-        gt.spot((x, Y - 0.4, 4.5), (x, Y + 0.2, 16), energy=900, size=80, blend=1.0, radius=0.2, name=f"Uplight_{col}")
+    # Atmospheric street-level facade wash (LGT-14): wide soft bounce from across curb, zero scallops or door blob.
+    for col in range(-4, 5, 2):
+        x = col * 2.3 + 0.4
+        en = random.uniform(220, 360)
+        ul = gt.spot((x, Y - 4.2, 0.9), (x, Y + 0.2, 11.5), energy=en, size=135, blend=1.0, radius=0.85, name=f"Uplight_{col}")
+        ul.data.use_shadow = False
+        gt.unlit_by(ul)
+    # Subtle wide ambient wet-curb bounce near the Halcyon doorstep (no bright spot on door panel)
+    db = gt.point((2.3, Y - 3.6, 0.65), energy=36, radius=1.2, name="DoorBounce")
+    db.data.use_shadow = False
 
     # street lamps (Poly Haven street_lamp_01) with hard spots: pools of light on the wet road
     for x in (-7.5, 7.5):
         lamp = gt.model("street_lamp_01", loc=(x, 7.0, 0.16), rot=(0, 0, 3.1416))
         for o in lamp.children_recursive:  # the uplights threw giant lamp-head shadows up the facade
             o.visible_shadow = False
-        gt.spot((x, 6.0, 5.6), (x, 5.0, 0), energy=4500, size=75, blend=0.4, radius=0.08, name=f"Lamp_{x}")
+        gt.spot((x, 6.0, 5.6), (x, 5.0, 0), energy=4200, size=78, blend=0.48, radius=0.09, name=f"Lamp_{x}")
 
     gt.rain((0, 3, 0), (30, 20), height=32, count=140000, frames=frames, ground_z=0.0)
     gt.unlit_by(moon)
@@ -88,6 +91,6 @@ if __name__ == "__main__":
     gt.reset(FR)
     p = build_street(FR)
     w = p["window_9b"]
-    # crane down: from the lit ninth-floor window to the doorstep
-    gt.camera([(1, (-2.0, 1.0, w[2] - 1.5), w), (FR, (4.5, -3.5, 1.6), (2.3, 9.5, 2.0))], lens=32, fstop=4.0, shake=0.01)  # near drops fall out of focus, like a real lens
+    # crane down: from the lit ninth-floor window to the doorstep (smooth dolly, zero shake CAM-05)
+    gt.camera([(1, (-2.0, 1.0, w[2] - 1.5), w), (FR, (4.5, -3.5, 1.6), (2.3, 9.5, 2.0))], lens=32, fstop=4.0, shake=0.0)
     gt.render(out, "street_test" if still else "street_crane", still)

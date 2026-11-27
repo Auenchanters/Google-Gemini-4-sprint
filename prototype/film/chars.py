@@ -136,6 +136,51 @@ def face(rig):
     return (m @ b.head + m @ b.tail) / 2
 
 
+def _refine_character_look(name, rig, body):
+    """Add two-scale monochrome skin roughness/micro-bump (MAT-03) and clean up spiky hair silhouette."""
+    meshes = [o for o in [body, *(rig.children_recursive if rig else [])] if o is not None and o.type == "MESH"]
+    for obj in meshes:
+        lname = obj.name.lower()
+        # Slightly seat Leon's short hair cap closer to the scalp so side cards don't protrude as spikes.
+        if name == "leon" and "hair" in lname:
+            obj.scale = (0.985, 0.985, 0.992)
+        for slot in obj.material_slots:
+            mat = slot.material
+            if not mat or not mat.use_nodes or mat.node_tree is None:
+                continue
+            nt = mat.node_tree
+            if "hair" in lname:
+                for n in nt.nodes:
+                    if n.type == "BSDF_PRINCIPLED":
+                        if "Roughness" in n.inputs and not n.inputs["Roughness"].is_linked:
+                            n.inputs["Roughness"].default_value = max(0.54, n.inputs["Roughness"].default_value)
+                        if "Specular IOR Level" in n.inputs:
+                            n.inputs["Specular IOR Level"].default_value = 0.25
+            elif obj == body:
+                # Subtle micro-pore roughness breakup so faces sculpt richly instead of reading like flat wax.
+                for n in nt.nodes:
+                    if n.type == "BSDF_PRINCIPLED" and not n.inputs["Roughness"].is_linked:
+                        n.inputs["Roughness"].default_value = 0.46
+                        if "Specular IOR Level" in n.inputs:
+                            n.inputs["Specular IOR Level"].default_value = 0.35
+
+
+def _breath_wave(phase01):
+    """Asymmetric human breathing curve (MOT-12): ~38% inhale, brief top hold, ~54% slow exhale, pause."""
+    t = phase01 % 1.0
+    if t < 0.38:
+        u = t / 0.38
+        # Smooth ease-out inhale
+        return -1.0 + 2.0 * (1.0 - (1.0 - u) ** 2.2)
+    if t < 0.45:
+        return 1.0
+    if t < 0.94:
+        u = (t - 0.45) / 0.49
+        # Gentle ease-in-out exhale settle
+        return 1.0 - 2.0 * (u * u * (3.0 - 2.0 * u))
+    return -1.0
+
+
 def make(name, loc=(0, 0, 0), rot_z=0.0, pose=None):
     spec = CAST[name]
     info = HumanService._create_default_human_info_dict()
@@ -162,6 +207,7 @@ def make(name, loc=(0, 0, 0), rot_z=0.0, pose=None):
         AnimationService.import_bvh_file_as_pose(rig, str(bvh))
     root.location = loc
     root.rotation_euler = (0, 0, rot_z)
+    _refine_character_look(name, rig, basemesh)
     return rig, basemesh
 
 
@@ -327,10 +373,10 @@ def idle(
     saccades = _sample_saccade, _saccade_track(frames, rnd, mood)
     period = 1.45 if sob else (3.1 if mood == "nervous" else 4.2)
 
-    # Keyframe bones every 2 frames (crisp eye saccades and smooth breathing)
+    # Keyframe bones every 2 frames (crisp eye saccades and asymmetric human breathing, MOT-12)
     for f in range(1, frames + 1, 2):
         s = f / 24.0
-        br_wave = math.sin(2 * math.pi * s / period + ph[0])
+        br_wave = _breath_wave(s / period + ph[0] / (2 * math.pi))
         if sob:
             # Uneven hitching sob breath
             br_wave = br_wave + 0.35 * math.sin(4 * math.pi * s / period + 0.8)

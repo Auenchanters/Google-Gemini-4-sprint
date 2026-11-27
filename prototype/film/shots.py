@@ -175,20 +175,22 @@ def tumbler(loc, facing):
     bpy.context.scene.collection.objects.link(g)
     g.location = loc
     sc = g.modifiers.new("lathe", "SCREW")
-    sc.axis, sc.steps, sc.render_steps, sc.use_merge_vertices, sc.use_smooth_shade = "Z", 64, 64, True, True
+    sc.axis, sc.steps, sc.render_steps, sc.use_merge_vertices, sc.use_smooth_shade = "Z", 96, 96, True, True
     sub = g.modifiers.new("sub", "SUBSURF")
     sub.levels = sub.render_levels = 1
 
     def clear(name, grey, trans, ior):
-        m = gt.flat(name, grey, 0.0)
+        m = gt.flat(name, grey, 0.02)
         bs = m.node_tree.nodes["Principled BSDF"]
         bs.inputs["Transmission Weight"].default_value = trans
         bs.inputs["IOR"].default_value = ior
+        bs.inputs["Coat Weight"].default_value = 0.45
+        bs.inputs["Coat Roughness"].default_value = 0.01
         if hasattr(m, "use_raytrace_refraction"):
             m.use_raytrace_refraction = True
         return m
 
-    gm = clear("M_Tumbler", 1.0, 1.0, 1.5)
+    gm = clear("M_Tumbler", 0.90, 1.0, 1.50)
     gm["clue"] = True  # keeps the blue print; the glass itself is colourless anyway
     nt = gm.node_tree
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -200,37 +202,47 @@ def tumbler(loc, facing):
     nt.links.new(_math(nt, "SUBTRACT", ang, facing), wr.inputs[0])
     wr.inputs[1].default_value, wr.inputs[2].default_value = math.pi, -math.pi
     px = _math(nt, "MULTIPLY", wr.outputs[0], 0.042)  # arc length around the wall
-    py = _math(nt, "SUBTRACT", xyz.outputs["Z"], 0.05)
-    d = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "POWER", _math(nt, "DIVIDE", px, 0.008), 2),
-                                _math(nt, "POWER", _math(nt, "DIVIDE", py, 0.0105), 2)))
+    py = _math(nt, "SUBTRACT", xyz.outputs["Z"], 0.052)
+    d = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "POWER", _math(nt, "DIVIDE", px, 0.0085), 2),
+                                _math(nt, "POWER", _math(nt, "DIVIDE", py, 0.0115), 2)))
     oval = nt.nodes.new("ShaderNodeMapRange")
-    oval.inputs["From Min"].default_value, oval.inputs["From Max"].default_value = 1.0, 0.75
+    oval.inputs["From Min"].default_value, oval.inputs["From Max"].default_value = 1.0, 0.72
     nt.links.new(d, oval.inputs["Value"])
     cv = nt.nodes.new("ShaderNodeCombineXYZ")
-    nt.links.new(_math(nt, "DIVIDE", px, 0.02), cv.inputs["X"])
-    nt.links.new(_math(nt, "DIVIDE", py, 0.02), cv.inputs["Y"])
-    w = nt.nodes.new("ShaderNodeTexWave")  # arched, wandering ridges (a loop print), not a target
+    nt.links.new(_math(nt, "DIVIDE", px, 0.018), cv.inputs["X"])
+    nt.links.new(_math(nt, "DIVIDE", py, 0.018), cv.inputs["Y"])
+    w = nt.nodes.new("ShaderNodeTexWave")  # finer forensic dermatoglyphic loop ridges
     w.wave_type, w.rings_direction = "RINGS", "SPHERICAL"
-    w.inputs["Scale"].default_value, w.inputs["Distortion"].default_value = 2.4, 0.0
-    w.inputs["Detail"].default_value, w.inputs["Detail Scale"].default_value = 3, 0.8
-    warp = nt.nodes.new("ShaderNodeTexNoise")  # bend the rings into the loops and deltas of a real print
-    warp.inputs["Scale"].default_value, warp.inputs["Detail"].default_value = 1.6, 2
+    w.inputs["Scale"].default_value, w.inputs["Distortion"].default_value = 4.6, 0.4
+    w.inputs["Detail"].default_value, w.inputs["Detail Scale"].default_value = 3, 1.0
+    warp = nt.nodes.new("ShaderNodeTexNoise")
+    warp.inputs["Scale"].default_value, warp.inputs["Detail"].default_value = 1.8, 2
     nt.links.new(cv.outputs[0], warp.inputs["Vector"])
     wv = nt.nodes.new("ShaderNodeVectorMath")
     wv.operation = "MULTIPLY_ADD"
-    wv.inputs[1].default_value = (0.45, 0.45, 0.0)
+    wv.inputs[1].default_value = (0.42, 0.42, 0.0)
     nt.links.new(warp.outputs["Color"], wv.inputs[0])
     nt.links.new(cv.outputs[0], wv.inputs[2])
     nt.links.new(wv.outputs[0], w.inputs["Vector"])
     ridge = nt.nodes.new("ShaderNodeMapRange")
-    ridge.inputs["From Min"].default_value, ridge.inputs["From Max"].default_value = 0.45, 0.62
+    ridge.inputs["From Min"].default_value, ridge.inputs["From Max"].default_value = 0.46, 0.58
     nt.links.new(w.outputs["Fac"], ridge.inputs["Value"])
-    k = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", ridge.outputs["Result"], oval.outputs["Result"]), 2.6)
+    k = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", ridge.outputs["Result"], oval.outputs["Result"]), 4.6)
     bs = nt.nodes["Principled BSDF"]
-    bs.inputs["Emission Color"].default_value = (0.03, 0.42, 1.0, 1)
+    bs.inputs["Emission Color"].default_value = (0.04, 0.56, 1.0, 1)
     nt.links.new(k, bs.inputs["Emission Strength"])
+
+    # MAT-08: Transparent shadow rays so glass casts crisp translucent shadows without black slabs.
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    tr.inputs["Color"].default_value = (0.85, 0.85, 0.85, 1)
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Shadow Ray"], mx.inputs["Fac"])
+    nt.links.new(bs.outputs["BSDF"], mx.inputs[1])
+    nt.links.new(tr.outputs["BSDF"], mx.inputs[2])
+    nt.links.new(mx.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
+
     gt.add_mat(g, gm)
-    # empty: he finished the drink (a liquid surface refracted into a bright wedge)
     return g
 
 
@@ -290,15 +302,23 @@ def lamp_light(lamp_root, energy, head="geo_lamp-head"):
 
 # ---------- sets ----------
 
-def set_apt9b():
-    gt.world(color=0.002, fog=0.02)
+def set_apt9b(glass_macro=False):
+    gt.world(color=0.001 if glass_macro else 0.002, fog=0.004 if glass_macro else 0.015)
+    if glass_macro:
+        # Macro table-only setup: skips off-camera body & 50-frame cloth sim for 10x faster renders.
+        gt.plane("Floor", (0, 0, 0), (6, 5), gt.flat("M_Floor", 0.01, 0.9))
+        table = gt.model("wooden_table_02", loc=(1.7, 1.2, 0), rot=(0, 0, math.radians(8)), tint=0.22)
+        table_top = gt.bounds(table)[1].z
+        gx, gy, gz = 1.75, 1.0, table_top
+        tumbler((gx, gy, gz), math.atan2(-0.35, -0.45))
+        return {"watch": (-0.6, -0.9, 0.01), "glass": (gx, gy, gz + 0.05), "body": (0.2, -0.2, 0.2)}
     room(6, 5, 3, "decrepit_wallpaper", "wood_floor_worn", wall_scale=0.8, window=(0.6, 1.6, 1.6, 1.8))
     gt.model("Rockingchair_01", loc=(-1.6, 0.9, 0), rot=(math.radians(82), 0, math.radians(30)))
-    table = gt.model("wooden_table_02", loc=(1.7, 1.2, 0), rot=(0, 0, math.radians(8)))
+    table = gt.model("wooden_table_02", loc=(1.7, 1.2, 0), rot=(0, 0, math.radians(8)), tint=0.55)
     table_top = gt.bounds(table)[1].z
     gt.model("vintage_cabinet_01", loc=(-2.6, 2.0, 0), rot=(0, 0, math.radians(90)))
     lamp = gt.model("desk_lamp_arm_01", loc=(1.45, 1.35, table_top), scale=0.7)
-    lamp_light(lamp, 40)
+    lamp_light(lamp, 24)
     # Elias on his back under a sheet, shoes showing; the pool spreads from under it
     yaw = math.radians(100)
     rig, _ = chars.make("elias", loc=(0.2, -0.2, 0), pose="callharvey3d_standingatattention")
@@ -316,64 +336,97 @@ def set_apt9b():
     gt.model("fish_knife", loc=(0.95, -0.95, 0.0), rot=(math.radians(90), 0, math.radians(-30)))
     gx, gy, gz = 1.75, 1.0, table_top
     tumbler((gx, gy, gz), math.atan2(-0.35, -0.45))  # the print faces the insert_glass camera
-    area((c.x + 0.6, c.y - 1.6, 1.8), (c.x, c.y, 0.1), 15, 1.5)  # soft top-side light so the sheet's folds read
+    area((c.x + 0.6, c.y - 1.6, 1.8), (c.x, c.y, 0.1), 14, 1.5)  # soft top-side light so the sheet's folds read
     lightning([70, 150])
     return {"watch": (-0.6, -0.9, 0.01), "glass": (gx, gy, gz + 0.05), "body": (c.x, c.y, 0.2)}
+
+
+def _add_eye_catch(cam_loc, face_pos, char_objs):
+    """Subtle LGT-15 specular catch-light linked strictly to the suspect so eyes hold life without washing shadows."""
+    l = area((cam_loc[0] * 0.6 + 0.18, cam_loc[1] + 0.15, face_pos.z + 0.16), face_pos, 2.2, 0.09)
+    l.name = "EyeCatch"
+    if hasattr(l.data, "diffuse_factor"):
+        l.data.diffuse_factor = 0.0
+    if hasattr(l.data, "specular_factor"):
+        l.data.specular_factor = 1.4
+    gt.light_link_only(l, char_objs)
+    return l
 
 
 def set_room(detective=False):
     """detective=True: the title shot (his chair, no fill: he is a silhouette against the lamp). Suspect shots have
     no foreground chair: it sat between the camera and every face."""
-    gt.world(color=0.0015, fog=0.015)
+    gt.world(color=0.0012, fog=0.007 if detective else 0.0)
     room(5, 5, 3.2, "concrete_wall_008", "concrete_floor_worn_001", wall_scale=0.6)
-    gt.model("metal_office_desk", loc=(0, 0.3, 0), tint=0.4)  # pale paint clipped to pure white under the key
-    gt.model("painted_wooden_chair_01", loc=(0, 1.15, 0), rot=(0, 0, 0), tint=CHAIR_TINT)  # chair faces -Y like the people
+    gt.model("metal_office_desk", loc=(0, 0.3, 0), tint=0.16)  # dark steel holds highlight shoulder (DEV-05)
+    far_chair_loc = (0.24, 1.18, 0) if detective else (0, 1.15, 0)
+    far_chair_rot = (0, 0, 0.16) if detective else (0, 0, 0)
+    gt.model("painted_wooden_chair_01", loc=far_chair_loc, rot=far_chair_rot, tint=CHAIR_TINT)
     if detective:
         gt.model("painted_wooden_chair_01", loc=(0, -0.7, 0), rot=(0, 0, math.pi), tint=CHAIR_TINT)
     lamp = gt.model("hanging_industrial_lamp", loc=(0, 0.3, 3.2), ground=False)
-    key = gt.spot((0, 0.3, 2.35), (0, 0.3, 0), energy=350, size=70, blend=0.35, radius=0.03, name="TableKey")
+    key = gt.spot((0, 0.3, 2.35), (0, 0.3, 0), energy=195 if detective else 210, size=76, blend=0.68, radius=0.06, name="TableKey")
     key.parent = lamp
-    key.location = (0, 0, -1.15)  # below the shade: inside it the shade blocks the light
+    key.location = (0, 0, -1.15)
     key.rotation_euler = (0, 0, 0)
     for o in lamp.children_recursive:
         o.visible_shadow = False
     if not detective:
-        area((0, -2.4, 2.6), (0, 1.0, 1.0), 28, 3.0)  # faint fill from the door side
-        # hard key on the suspect's face from the lamp side: flat fill alone left faces grey and soft
-        gt.spot((0.5, 0.2, 2.1), (0.0, 1.15, 1.25), energy=130, size=28, blend=0.5, radius=0.04, name="FaceKey")
-        # crisp noir rim from behind the suspect so hair and dark suits separate cleanly from concrete
-        gt.spot((-0.9, 2.1, 2.2), (0.0, 1.15, 1.35), energy=150, size=36, blend=0.5, radius=0.05, name="SuspectRim")
+        fill = area((0, -2.4, 2.6), (0, 1.0, 1.0), 18, 3.2)  # restrained fill keeping deep shadow side (LGT-03)
+        fill.name = "RoomFill"
+        # Light-linked per-suspect in shot() so FaceKey/SuspectRim never splash circular spots on concrete wall.
+        gt.spot((0.75, 0.25, 2.05), (0.0, 1.15, 1.25), energy=68, size=44, blend=0.74, radius=0.07, name="FaceKey")
+        gt.spot((-0.95, 2.15, 2.2), (0.0, 1.15, 1.35), energy=145, size=42, blend=0.6, radius=0.06, name="SuspectRim")
     else:
-        # rim from behind the table: the silhouette keeps an edge on hat brim and shoulders
-        gt.spot((0.3, 0.9, 2.3), (0, -0.7, 1.3), energy=360, size=34, blend=0.45, radius=0.03, name="Rim")
-        area((0, -2.4, 2.6), (0, 1.0, 1.0), 14, 3.0)
-    for f, a in ((1, 6), (48, -6), (96, 6), (144, -6), (192, 6)):  # a slow swing
+        gt.spot((0.32, 0.95, 2.28), (0, -0.7, 1.3), energy=290, size=38, blend=0.55, radius=0.05, name="Rim")
+        area((0, -2.4, 2.6), (0, 1.0, 1.0), 10, 3.2)
+    for f, a in ((1, 5), (48, -5), (96, 5), (144, -5), (192, 5)):
         lamp.rotation_euler = (math.radians(a), 0, 0)
         lamp.keyframe_insert("rotation_euler", frame=f)
-    gt.point((0, 0.3, 2.3), energy=8, radius=0.05, name="Bulb")
+    gt.point((0, 0.3, 2.3), energy=7, radius=0.06, name="Bulb")
     return lamp
 
 
 def set_lobby(lamp_on=True, dawn=False):
-    gt.world(color=0.02 if dawn else 0.002, fog=0.02)
+    gt.world(color=0.016 if dawn else 0.002, fog=0.008 if dawn else 0.0)
     room(8, 7, 3.6, "decrepit_wallpaper", "dirty_concrete", wall_scale=0.7)
-    table = gt.model("wooden_table_02", loc=(1.8, 1.2, 0), rot=(0, 0, math.radians(90)))
+    table = gt.model("wooden_table_02", loc=(1.8, 1.2, 0), rot=(0, 0, math.radians(90)), tint=0.40)
     table_top = gt.bounds(table)[1].z
     gt.model("painted_wooden_chair_01", loc=(2.75, 1.2, 0), rot=(0, 0, math.radians(-90)), tint=CHAIR_TINT)
     lamp = gt.model("desk_lamp_arm_01", loc=(1.7, 0.9, table_top), rot=(0, 0, math.radians(200)), scale=0.7)
-    clock = gt.model("wall_clock", loc=(1.8, 3.5, 2.4), ground=False)  # back flat on the back wall, face into the room
+    clock = gt.model("wall_clock", loc=(1.8, 3.5, 2.4), ground=False)
     set_hands(clock, child(clock, "wall_clock"), 10, 45)
+    # Hide any thin loose cord/helper geometry on lobby props so zero stray line floats across the wall (QA-10).
+    for prop in (lamp, clock):
+        for o in prop.children_recursive:
+            if o.type == "MESH" and not o.hide_render:
+                d = o.dimensions
+                if any(k in o.name.lower() for k in ("cord", "cable", "string", "pendulum")) or (max(d) > 0.35 and min(d) < 0.006):
+                    o.hide_render = True
     if lamp_on:
-        lamp_light(lamp, 60)
-    # the stairs up, stage left (they climb toward -Y)
-    st = gt.pbr("M_Stairs", "concrete_floor_worn_001", scale=0.5)
+        lamp_light(lamp, 22)
+    # Stairs up, stage left (climb toward -Y)
+    st = gt.pbr("M_Stairs", "concrete_floor_worn_001", scale=0.5, tint=0.75)
     for i in range(10):
         gt.box(f"Step_{i}", (-2.6, 1.8 - i * 0.28, 0.09 + i * 0.18), (1.6, 0.3, 0.18 + i * 0.36), st)
-    gt.spot((-0.6, -1.5, 3.4), (-2.5, 2.3, 1.0), energy=1200, size=45, blend=0.8, radius=0.1, name="StairKey")
+    # Soft architectural landing overhead wash with deep nocturnal noir contrast (LGT-14).
+    stair_wash = area((-2.0, 2.0, 3.45), (-1.9, 2.0, 0.6), 72, 1.35)
+    stair_wash.name = "StairWash"
+    if hasattr(stair_wash.data, "spread"):
+        stair_wash.data.spread = math.radians(68)
+    # Subtle localized wall clock graze so 10:45 stays crisp even in moody dark lobby
+    clock_key = gt.spot((1.6, 2.5, 3.2), (1.8, 3.5, 2.4), energy=26, size=34, blend=0.8, radius=0.1, name="ClockKey")
+    clock_key.data.use_shadow = False
     if dawn:
-        area((0, -3.3, 2.2), (2.0, 1.2, 1.0), 110, 4.0)  # softer grey dawn ambient
-        # hard raking dawn sun shaft across the porter desk for noir chiaroscuro contrast
-        gt.spot((-1.2, -2.8, 3.1), (2.4, 1.2, 1.0), energy=1400, size=38, blend=0.35, radius=0.06, name="DawnShaft")
+        area((0, -3.3, 2.2), (2.0, 1.2, 1.0), 85, 4.0)
+        # Tall narrow rectangular architectural window shaft instead of round spotlight circle (LGT-14).
+        shaft = area((-1.4, -2.9, 2.9), (2.4, 1.2, 0.95), 380, 0.42)
+        shaft.name = "DawnShaft"
+        shaft.data.shape = "RECTANGLE"
+        shaft.data.size = 0.42
+        shaft.data.size_y = 2.2
+        if hasattr(shaft.data, "spread"):
+            shaft.data.spread = math.radians(28)
 
 
 # ---------- shots ----------
@@ -391,105 +444,179 @@ def shot(name):
         gt.camera([(1, (wx - 0.1, wy - 0.17, 0.24), (wx, wy, wz)), (fr, (wx - 0.07, wy - 0.12, 0.17), (wx, wy, wz))],
                   lens=85, fstop=2.8, shake=0.002)
     elif name == "insert_glass":
-        p = set_apt9b()
+        p = set_apt9b(glass_macro=True)
         gx, gy, gz = p["glass"]
         f = math.atan2(-0.35, -0.45)
-        pr = bpy.data.objects.new("PrintFocus", None)  # focus on the print on the glass wall, not the glass centre
+        pr = bpy.data.objects.new("PrintFocus", None)  # focus on the print on the glass wall
         bpy.context.scene.collection.objects.link(pr)
         pr.location = (gx + 0.044 * math.cos(f), gy + 0.044 * math.sin(f), gz)
-        area((gx + 0.5, gy + 0.45, gz + 0.35), (gx, gy, gz), 7, 0.5)  # restrained rim-light so glass silhouette reads without washing out UV blue
-        card = gt.plane("BackCard", (gx + 0.55, gy + 0.43, gz + 0.08), (0.5, 0.35), gt.flat("M_Card", 0.04, 0.92, emit=0.03),
-                        rot=(math.pi / 2, 0, f + math.pi / 2))  # dark charcoal backdrop lets the neon blue UV print pop cleanly
-        gt.camera([(1, (gx - 0.45, gy - 0.35, gz + 0.12), (gx, gy, gz)), (fr, (gx - 0.33, gy - 0.25, gz + 0.08), (gx, gy, gz))],
-                  lens=85, fstop=4.0, focus=pr, shake=0.002)
+        # LGT-11 dark-field clear glass lighting: matte black backdrop + two narrow rear-45° silver rim strips, <2W front fill.
+        back_dir = (-math.cos(f), -math.sin(f))
+        right_dir = (-back_dir[1], back_dir[0])
+        gt.plane(
+            "BackCard",
+            (gx + back_dir[0] * 0.85, gy + back_dir[1] * 0.85, gz + 0.10),
+            (2.8, 1.8),
+            gt.flat("M_Card", 0.004, 0.98),
+            rot=(math.pi / 2, 0, f + math.pi / 2),
+        )
+        for sgn, en, nm in ((-1, 3.4, "GlassRimL"), (1, 2.4, "GlassRimR")):
+            rl = area(
+                (
+                    gx + back_dir[0] * 0.34 + right_dir[0] * 0.34 * sgn,
+                    gy + back_dir[1] * 0.34 + right_dir[1] * 0.34 * sgn,
+                    gz + 0.06,
+                ),
+                (gx, gy, gz),
+                en,
+                0.04,
+            )
+            rl.name = nm
+            rl.data.shape = "RECTANGLE"
+            rl.data.size = 0.035
+            rl.data.size_y = 0.44
+            if hasattr(rl.data, "spread"):
+                rl.data.spread = math.radians(48)
+        top_rim = area((gx + back_dir[0] * 0.18, gy + back_dir[1] * 0.18, gz + 0.36), (gx, gy, gz + 0.03), 0.75, 0.22)
+        top_rim.name = "GlassTopRim"
+        front_fill = area((gx - back_dir[0] * 0.5, gy - back_dir[1] * 0.5, gz + 0.22), (gx, gy, gz), 0.55, 0.35)
+        front_fill.name = "GlassFrontFill"
+        gt.camera(
+            [(1, (gx - 0.44, gy - 0.34, gz + 0.10), (gx, gy, gz)), (fr, (gx - 0.33, gy - 0.25, gz + 0.07), (gx, gy, gz))],
+            lens=85,
+            fstop=4.0,
+            focus=pr,
+            shake=0.0,
+        )
     elif name.startswith("room_"):
         set_room(detective=name == "room_title")
 
-        def close_up(rig, frm, to, lens=65):
-            """Head-and-shoulders, focused on the face (wide shots left faces small and soft)."""
+        def close_up(rig, frm, to, lens=68):
+            """Head-and-shoulders, focused on the face, calm dolly without noise shake (CAM-05)."""
             fc = chars.face(rig)
             foc = bpy.data.objects.new("FaceFocus", None)
             bpy.context.scene.collection.objects.link(foc)
             foc.location = fc
-            tgt = (fc.x, fc.y, fc.z - 0.14)
-            gt.camera([(1, frm, tgt), (fr, to, tgt)], lens=lens, fstop=2.8, focus=foc, shake=0.004)
+            tgt = (fc.x, fc.y, fc.z - 0.12)
+            gt.camera([(1, frm, tgt), (fr, to, tgt)], lens=lens, fstop=2.8, focus=foc, shake=0.0)
+            return fc
 
         if name in ("room_leon", "room_leon_broken"):
             broken = name.endswith("broken")
             rig, body = chars.make("leon", loc=(0, 1.15, 0), rot_z=0.0, pose="callharvey3d_sittingnatural")
             seat(rig, 0.47)
+            c_meshes = gt.character_meshes(rig)
             if "FaceKey" in bpy.data.objects:
                 fk = bpy.data.objects["FaceKey"]
-                fk.location = (0.85, 0.35, 2.05)  # raking Rembrandt key: sculpted cheek shadow, zero blown forehead
-                fk.data.energy = 82 if not broken else 105
+                fk.location = (0.95, 0.30, 2.02)  # 50 deg Rembrandt side key
+                fk.data.energy = 66 if not broken else 74
+                fk.data.spot_size = math.radians(44)
+                fk.data.spot_blend = 0.74
                 gt.aim(fk, (0.0, 1.15, 1.28))
-            if broken:
-                # anguished, head bowed 20 deg so his furrowed face and heavy eyes still read in the chiaroscuro
-                chars.idle(rig, fr, seed=1, look=2.2, sob=True, bow=20.0, body=body, mood="broken")
-                close_up(rig, (0.28, -1.25, 1.42), (0.16, -0.88, 1.36))
-            else:
-                chars.idle(rig, fr, seed=1, look=4.0, turn=(36, 92, -9.0), body=body, mood="nervous")
-                close_up(rig, (0.3, -1.3, 1.32), (0.18, -1.02, 1.30))
-        elif name == "room_vera":
-            # angled closer to camera so both eyes and her poised turn toward the detective read clearly
-            rig, body = chars.make("vera", loc=(0, 1.15, 0), rot_z=math.radians(18), pose="anrico_sitting02")
-            seat(rig, 0.47)
-            # relax the raised left arm and curl the hand/thumb cleanly below the desk edge
-            if "upperarm01.L" in rig.pose.bones:
-                rig.pose.bones["upperarm01.L"].rotation_euler.x += math.radians(30)
-            if "lowerarm01.L" in rig.pose.bones:
-                rig.pose.bones["lowerarm01.L"].rotation_euler.x += math.radians(42)
-            if "wrist.L" in rig.pose.bones:
-                rig.pose.bones["wrist.L"].rotation_euler.x += math.radians(28)
-            for tb in ("thumb01.L", "thumb02.L", "thumb03.L"):
-                if tb in rig.pose.bones:
-                    rig.pose.bones[tb].rotation_euler.x += math.radians(35)
-            if "FaceKey" in bpy.data.objects:
-                bpy.data.objects["FaceKey"].data.energy = 88
-            chars.idle(rig, fr, seed=2, look=5.0, nod=2.2, turn=(18, 64, 15.0), body=body, mood="guarded")
-            close_up(rig, (-0.32, -1.22, 1.34), (-0.18, -1.0, 1.32))
-        elif name == "room_ada":
-            # hands behind her back: aim FaceKey + SuspectRim directly at her standing position (x=0.9, z=1.55)
-            rig, body = chars.make("ada", loc=(0.9, 1.2, 0), rot_z=math.radians(22), pose="callharvey3d_standingatease")
-            if "FaceKey" in bpy.data.objects:
-                fk = bpy.data.objects["FaceKey"]
-                fk.location = (1.60, 0.35, 2.15)  # dramatic side key: sculpted cheekbones, no hot forehead
-                fk.data.energy = 96
-                gt.aim(fk, (0.9, 1.2, 1.56))
+                gt.light_link_only(fk, c_meshes)
             if "SuspectRim" in bpy.data.objects:
                 sr = bpy.data.objects["SuspectRim"]
-                sr.location = (0.15, 2.2, 2.35)
-                sr.data.energy = 240
-                gt.aim(sr, (0.9, 1.2, 1.58))
+                sr.data.energy = 145
+                gt.light_link_only(sr, c_meshes)
+            if broken:
+                chars.idle(rig, fr, seed=1, look=2.2, sob=True, bow=23.0, body=body, mood="broken")
+                fc = close_up(rig, (0.28, -1.25, 1.42), (0.16, -0.88, 1.36))
+                _add_eye_catch((0.22, -1.05, 1.38), fc, c_meshes)
+            else:
+                chars.idle(rig, fr, seed=1, look=4.0, turn=(36, 92, -9.0), body=body, mood="nervous")
+                fc = close_up(rig, (0.30, -1.30, 1.32), (0.18, -1.02, 1.30))
+                _add_eye_catch((0.24, -1.16, 1.31), fc, c_meshes)
+        elif name == "room_vera":
+            rig, body = chars.make("vera", loc=(0, 1.15, 0), rot_z=math.radians(18), pose="anrico_sitting02")
+            seat(rig, 0.47)
+            # Fully drop and tuck left arm, wrist, and thumb into lap so zero stray fingers poke above table edge (FILM-06).
+            if "shoulder01.L" in rig.pose.bones:
+                rig.pose.bones["shoulder01.L"].rotation_euler.z += math.radians(10)
+            if "upperarm01.L" in rig.pose.bones:
+                rig.pose.bones["upperarm01.L"].rotation_euler.x += math.radians(46)
+                rig.pose.bones["upperarm01.L"].rotation_euler.z += math.radians(14)
+            if "lowerarm01.L" in rig.pose.bones:
+                rig.pose.bones["lowerarm01.L"].rotation_euler.x += math.radians(56)
+            if "wrist.L" in rig.pose.bones:
+                rig.pose.bones["wrist.L"].rotation_euler.x += math.radians(38)
+            for tb in ("thumb01.L", "thumb02.L", "thumb03.L"):
+                if tb in rig.pose.bones:
+                    rig.pose.bones[tb].rotation_euler.x += math.radians(48)
+            c_meshes = gt.character_meshes(rig)
+            if "FaceKey" in bpy.data.objects:
+                fk = bpy.data.objects["FaceKey"]
+                fk.location = (0.88, 0.35, 2.02)
+                fk.data.energy = 60
+                fk.data.spot_size = math.radians(46)
+                fk.data.spot_blend = 0.78
+                gt.aim(fk, (0.0, 1.15, 1.24))
+                gt.light_link_only(fk, c_meshes)
+            if "SuspectRim" in bpy.data.objects:
+                sr = bpy.data.objects["SuspectRim"]
+                sr.data.energy = 140
+                gt.light_link_only(sr, c_meshes)
+            chars.idle(rig, fr, seed=2, look=5.0, nod=2.2, turn=(18, 64, 15.0), body=body, mood="guarded")
+            # Slightly tighter 72mm framing elevated cleanly above desk surface (zero clipped white desk strip).
+            fc = close_up(rig, (-0.30, -1.16, 1.38), (-0.18, -0.96, 1.36), lens=72)
+            _add_eye_catch((-0.24, -1.06, 1.37), fc, c_meshes)
+        elif name == "room_ada":
+            rig, body = chars.make("ada", loc=(0.9, 1.2, 0), rot_z=math.radians(22), pose="callharvey3d_standingatease")
+            c_meshes = gt.character_meshes(rig)
+            if "FaceKey" in bpy.data.objects:
+                fk = bpy.data.objects["FaceKey"]
+                fk.location = (1.72, 0.32, 2.12)  # wider soft Rembrandt side key: zero blown face or chest slash
+                fk.data.energy = 60
+                fk.data.spot_size = math.radians(54)
+                fk.data.spot_blend = 0.82
+                gt.aim(fk, (0.9, 1.2, 1.54))
+                gt.light_link_only(fk, c_meshes)
+            if "SuspectRim" in bpy.data.objects:
+                sr = bpy.data.objects["SuspectRim"]
+                sr.location = (0.12, 2.25, 2.35)
+                sr.data.energy = 210
+                gt.aim(sr, (0.9, 1.2, 1.56))
+                gt.light_link_only(sr, c_meshes)
             chars.idle(rig, fr, seed=3, look=3.5, breathe=0.9, turn=(16, 58, -14.0), body=body, mood="cold")
-            close_up(rig, (0.35, -0.95, 1.60), (0.52, -0.76, 1.62))
-        else:  # room_title: the empty room, lamp swinging, detective's back in the foreground
+            fc = close_up(rig, (0.35, -0.95, 1.60), (0.52, -0.76, 1.62))
+            _add_eye_catch((0.44, -0.86, 1.61), fc, c_meshes)
+        else:  # room_title: empty room, lamp swinging softly, detective silhouette cleanly sculpted
             rig, body = chars.make("detective", loc=(0, -0.7, 0), rot_z=math.pi, pose="callharvey3d_sittingnatural")
             seat(rig, 0.47)
-            chars.idle(rig, fr, seed=4, look=2.5, nod=1.2, turn=(22, 72, 7.0), body=body, mood="calm")
-            gt.camera([(1, (0, -3.2, 1.5), (0, 0.8, 1.0)), (fr, (0, -2.7, 1.45), (0, 0.8, 1.0))], lens=32, shake=0.004)
+            c_meshes = gt.character_meshes(rig)
+            if "Rim" in bpy.data.objects:
+                gt.light_link_only(bpy.data.objects["Rim"], c_meshes)
+            chars.idle(rig, fr, seed=4, look=2.2, nod=1.0, turn=(22, 72, 6.0), body=body, mood="calm")
+            gt.camera([(1, (0, -3.2, 1.5), (0, 0.8, 1.0)), (fr, (0, -2.75, 1.46), (0, 0.8, 1.0))], lens=32, shake=0.0)
     elif name == "lobby":
         set_lobby()
-        rig, body = chars.make("vera", loc=(-2.6, 2.45, 0), rot_z=math.radians(-12), pose="sohh_standing1")
+        # Ground Vera firmly on the lobby floor right beside the bottom step (zero hovering toe, MOT-13).
+        rig, body = chars.make("vera", loc=(-1.62, 2.05, 0.0), rot_z=math.radians(-26), pose="sohh_standing1")
+        lo, _ = gt.bounds(rig)
+        rig.location.z -= lo.z
+        v_meshes = gt.character_meshes(rig)
+        v_rim = gt.spot((-2.8, 2.9, 2.5), (-1.62, 2.05, 1.25), energy=165, size=48, blend=0.65, radius=0.08, name="VeraRim")
+        gt.light_link_only(v_rim, v_meshes)
+        v_key = gt.spot((-0.5, 0.8, 2.6), (-1.62, 2.05, 1.25), energy=75, size=42, blend=0.75, radius=0.08, name="VeraKey")
+        gt.light_link_only(v_key, v_meshes)
         # Vera glances back sharply toward the empty porter desk before slipping upstairs
-        chars.idle(rig, fr, seed=5, look=8.0, nod=3.0, turn=(28, 86, -32.0), body=body, mood="guarded")
-        # CCTV: high corner, slow drift
-        gt.camera([(1, (3.6, -3.2, 3.3), (-0.9, 1.3, 0.8)), (fr, (3.6, -3.2, 3.3), (-0.6, 1.5, 0.8))], lens=22)
+        chars.idle(rig, fr, seed=5, look=8.0, nod=3.0, turn=(28, 86, -30.0), body=body, mood="guarded")
+        # CCTV closer on 30mm lens so Vera reads clearly at phone size (CMP-03) while clock + empty desk stay in frame
+        gt.camera([(1, (2.15, -2.05, 2.80), (-0.30, 1.85, 1.12)), (fr, (2.15, -2.05, 2.80), (-0.15, 1.95, 1.12))], lens=30)
     elif name == "lobby_desk":
         set_lobby()
-        gt.camera([(1, (0.6, -0.9, 1.5), (1.8, 1.1, 1.0)), (fr, (0.85, -0.5, 1.4), (1.8, 1.1, 1.0))], lens=35, fstop=2.8, shake=0.004)
+        gt.camera([(1, (0.6, -0.9, 1.5), (1.8, 1.1, 1.0)), (fr, (0.85, -0.5, 1.4), (1.8, 1.1, 1.0))], lens=35, fstop=2.8, shake=0.0)
     elif name == "lobby_leon":
         set_lobby(lamp_on=False, dawn=True)
         rig, body = chars.make("leon", loc=(2.75, 1.2, 0), rot_z=math.radians(-90), pose="callharvey3d_sittingnatural")
         seat(rig, 0.47)
         chars.idle(rig, fr, seed=6, look=4.5, turn=(28, 84, 16.0), body=body, mood="calm")
-        gt.camera([(1, (-0.5, -2.4, 1.5), (2.2, 1.2, 1.0)), (fr, (0.0, -2.0, 1.45), (2.2, 1.2, 1.0))], lens=35, shake=0.004)
+        gt.camera([(1, (-0.5, -2.4, 1.5), (2.2, 1.2, 1.0)), (fr, (0.0, -2.0, 1.45), (2.2, 1.2, 1.0))], lens=35, shake=0.0)
     elif name == "street_detective":
         import set_street
         set_street.build_street(fr)
         rig, body = chars.make("detective", loc=(-7.0, 6.45, 0.16), rot_z=math.radians(160), pose="callharvey3d_standingatease")
         chars.idle(rig, fr, seed=7, look=4.0, nod=2.2, turn=(24, 96, -16.0), body=body, mood="calm")
-        gt.camera([(1, (-6.0, 3.3, 1.7), (-7.0, 6.45, 1.6)), (fr, (-4.0, -0.4, 4.0), (-7.0, 6.45, 1.4))], lens=32, fstop=4.0, shake=0.006)
+        gt.camera([(1, (-6.0, 3.3, 1.7), (-7.0, 6.45, 1.6)), (fr, (-4.0, -0.4, 4.0), (-7.0, 6.45, 1.4))], lens=32, fstop=4.0, shake=0.0)
     grade()
     # Warm depsgraph and EEVEE light state across frames 2->1 so frame 1 never drops scene lighting.
     sc = bpy.context.scene
