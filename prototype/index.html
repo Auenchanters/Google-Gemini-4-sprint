@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Truth (prototype)</title>
+<link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body>
+
+<!-- 1. Title -->
+<section id="title" class="screen active" aria-labelledby="t-h">
+  <video id="title-rain" class="title-bg" src="cutscenes/media/title_rain.mp4?v=1" poster="cutscenes/media/title_rain.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="title-inner">
+    <p class="stamp">Case file 0417 · Prototype</p>
+    <h1 id="t-h">Ground Truth</h1>
+    <p class="tag">Three suspects. One timeline. Everyone is lying about something.</p>
+    <button class="btn big" id="start-btn">Open the case</button>
+  </div>
+</section>
+
+<!-- 2. Briefing -->
+<section id="brief" class="screen" aria-labelledby="b-h">
+  <div class="paper">
+    <p class="stamp">Homicide · Night shift · Rain</p>
+    <h2 id="b-h">The Halcyon building, apartment 9B</h2>
+    <div class="victim">
+      <img src="../ground-truth/src/ground_truth/web/assets/characters/03_suspect-landlord.webp" alt="Elias Crane, the landlord, keys at his belt">
+      <div>
+        <h3>Victim: Elias Crane, landlord</h3>
+        <p class="type">Found stabbed in his flat at 00:10 by the night porter. Owned the whole building. Was evicting half of it. Nobody is crying.</p>
+        <p class="type">Your job: question the three people who were near him tonight, pin their lies on the board, and get a confession that holds.</p>
+      </div>
+    </div>
+    <h3>Suspects</h3>
+    <ul class="suspect-row" id="brief-suspects"></ul>
+    <h3>Recovered at the scene</h3>
+    <ul class="clue-row" id="brief-clues"></ul>
+    <button class="btn big" data-go="room">Into the interrogation room</button>
+  </div>
+</section>
+
+<!-- shared HUD for room + board -->
+<header class="hud" id="hud" hidden>
+  <span class="case">Case 0417 · Crane</span>
+  <span class="cred" aria-label="Credibility"><span class="lbl">Credibility</span> <span id="cred-pips"></span></span>
+  <nav class="hud-nav" aria-label="Game">
+    <button class="btn" data-go="brief">Case file</button>
+    <button class="btn" data-go="room" id="nav-room">Interrogation room</button>
+    <button class="btn" data-go="board" id="nav-board">Evidence board <span id="card-count">0</span></button>
+    <button class="btn accuse" id="accuse-btn">Accuse</button>
+  </nav>
+</header>
+
+<!-- 3. Interrogation room -->
+<section id="room" class="screen" aria-labelledby="r-h">
+  <h2 id="r-h" class="sr-only">Interrogation room</h2>
+  <div class="room-grid">
+    <nav class="suspect-tabs" aria-label="Choose suspect" id="suspect-tabs"></nav>
+    <figure class="stage" data-mood="calm">
+      <div class="stage-frame">
+        <img id="stage-img" src="" alt="">
+        <span class="stage-lamp" aria-hidden="true"></span>
+      </div>
+      <figcaption>
+        <strong id="stage-name"></strong>
+        <span id="stage-role" class="type"></span>
+        <div class="pulse" id="pulse" aria-label="Suspect pulse">
+          <img src="../ground-truth/src/ground_truth/web/assets/ui/48_stress-meter-motif.webp" alt="">
+          <span id="pulse-label" class="type"></span>
+        </div>
+      </figcaption>
+    </figure>
+    <section class="console" aria-label="Questioning">
+      <ol class="log" id="log" aria-live="polite"></ol>
+      <fieldset class="tactics">
+        <legend>Tactic</legend>
+        <div id="tactics"></div>
+      </fieldset>
+      <div class="questions" id="questions"></div>
+      <form id="ask-form" class="ask">
+        <label for="ask-input" class="sr-only">Ask your own question</label>
+        <input id="ask-input" type="text" maxlength="120" placeholder="Or type your own question…" autocomplete="off">
+        <button class="btn" type="submit">Ask</button>
+      </form>
+    </section>
+  </div>
+</section>
+
+<!-- 4. Evidence board -->
+<section id="board" class="screen" aria-labelledby="bd-h">
+  <div class="board-wrap">
+    <h2 id="bd-h">Evidence board</h2>
+    <p class="type hint">Select two cards that cannot both be true, then pin them. The checker tests the pin against what really happened.</p>
+    <div class="board" id="board-cards">
+      <svg id="strings" aria-hidden="true"></svg>
+    </div>
+    <div class="board-bar">
+      <button class="btn big" id="pin-btn" disabled>Pin contradiction</button>
+      <p id="verdict" class="verdict type" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Ending -->
+<section id="end" class="screen" aria-labelledby="e-h">
+  <div class="end-inner">
+    <img id="end-img" src="" alt="">
+    <div class="end-text">
+      <p class="stamp" id="end-stamp"></p>
+      <h2 id="e-h"></h2>
+      <p class="type" id="end-body"></p>
+      <h3>What really happened</h3>
+      <ol class="timeline type" id="timeline"></ol>
+      <button class="btn big" id="restart">Play again</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="accuse-dlg" aria-labelledby="a-h">
+  <form method="dialog">
+    <h2 id="a-h">Who killed Elias Crane?</h2>
+    <p class="type">You get one accusation. Without enough proven lies, nobody breaks.</p>
+    <div id="accuse-opts" class="accuse-opts"></div>
+    <button class="btn" value="cancel">Not yet</button>
+  </form>
+</dialog>
+
+<script src="cutscenes/scenes.js?v=2"></script>
+<script src="cutscenes/cutscene.js?v=5"></script>
+<script src="game.js?v=4"></script>
+</body>
+</html>

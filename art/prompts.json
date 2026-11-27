@@ -1,0 +1,387 @@
+[
+ {
+  "id": 1,
+  "name": "Detective, full figure",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a hard-boiled detective in a long trench coat and fedora under a single streetlamp in heavy rain, tenement balconies behind. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 2,
+  "name": "Detective, portrait",
+  "style": "P",
+  "aspect": "1:1",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: head-and-shoulders portrait of a tired detective in his forties, stubble, loosened tie, cigarette smoke curling. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 3,
+  "name": "Suspect: landlord",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: portrait of an older tenement landlord in a vest and rolled-up sleeves, heavy-lidded eyes, a ring of keys on his belt, suspicious half-smile. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 4,
+  "name": "Suspect: startup founder",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: portrait of a young tech startup founder in a hoodie, sleepless eyes, laptop glow on his face. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 5,
+  "name": "Suspect: nightclub singer",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: portrait of a glamorous nightclub singer in a sequined evening gown, holding a vintage microphone, guarded eyes. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 6,
+  "name": "Witness: street vendor",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a wiry street-food vendor at a roadside coffee cart at night, dented kettle on a small stove, paper cups, steam rising, watching the street. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "lanterns, chinese characters, east asian"
+ },
+ {
+  "id": 7,
+  "name": "Suspect: corporate lawyer",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: portrait of a sharp woman defence lawyer in a dark tailored suit, hair in a tight bun, clutching case files, cold stare. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "western business suit"
+ },
+ {
+  "id": 8,
+  "name": "Constable sidekick",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a burly veteran police sergeant with a thick moustache in a plain dark uniform and peaked cap, holding a nightstick and a small notebook, rain on his shoulders. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "american police, sheriff, police hat with badge, gun"
+ },
+ {
+  "id": 9,
+  "name": "Victim chalk outline",
+  "style": "S",
+  "aspect": "4:3",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: top-down view of a dark tiled floor with a white chalk outline of a person drawn on it, like a crime-scene diagram, a dark stain on the tiles near the outline, a few scattered papers. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the stain; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 10,
+  "name": "Hooded figure on rooftop",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a hooded figure in a long coat standing on a city rooftop between water towers, seen from behind. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 11,
+  "name": "Suspect breaking: 3 states",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: character expression sheet of one middle-aged man, three head portraits side by side, each different: left calm and smug with a slight smirk; middle anxious, sweating, eyes darting sideways; right broken, weeping with his face crumpling. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 12,
+  "name": "Detective walking to skyline",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a modern-day detective in a trench coat and fedora, hands in his pockets, seen from behind walking down the middle of a wet empty avenue toward a wall of glass skyscrapers, coat flaring in the wind; he carries no weapon, there is no castle, no sword, no cloak, no hood. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 13,
+  "name": "Police commissioner",
+  "style": "S",
+  "aspect": "4:3",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a stern police commissioner behind a heavy desk, ceiling fan, cigarette smoke, files piled high. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 14,
+  "name": "Forensics analyst",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a forensics analyst in gloves shining a UV torch on a glass table, revealing a fingerprint. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon blue on the fingerprint and the torch beam; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 15,
+  "name": "Interrogation room",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a bare interrogation room: one hanging bulb, metal table, two chairs, a one-way mirror. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 16,
+  "name": "Interrogation room, painted",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a bare interrogation room from the detective's chair: hanging bulb, metal table, empty chair opposite. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 17,
+  "name": "Tenement corridor in rain",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a long open-air tenement corridor at night in heavy rain, laundry lines, dim doorways. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 18,
+  "name": "Startup office at 3 a.m.",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a tech startup office at 3 a.m., rows of glowing monitors, bean bags, one desk lamp on. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 19,
+  "name": "Rainy street with taxis",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a rain-soaked city street at night with old boxy taxis, puddle reflections. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 20,
+  "name": "Holding cell",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: an empty police lock-up cell, iron bars throwing long shadows across a concrete floor, a bare concrete bench, a single small barred window with moonlight, no people. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "people, police officer, american"
+ },
+ {
+  "id": 21,
+  "name": "Records room",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a cramped police records room, towering stacks of bound files, a single green-shaded lamp. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 22,
+  "name": "Crime scene apartment",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a ransacked small apartment, overturned chair, blood spattered across the wall. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the blood spatter; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 23,
+  "name": "Rooftop water tanks",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: city rooftops at night crowded with water towers and antennas, distant towers in mist. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 24,
+  "name": "Local train platform",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a deserted elevated train platform at midnight, black sky, thick fog, a train arriving with one bright headlight cutting through the dark. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 25,
+  "name": "Detective's office, blinds",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a detective's office at night, light through window blinds striping the wall and desk. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 26,
+  "name": "Nightclub interior",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a smoky 1970s-style jazz nightclub, empty stage, a single spotlight, round tables. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 27,
+  "name": "Alley with evidence marker",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a narrow wet alley at night, in the foreground a large glowing evidence marker tent standing on the wet ground, reflected in a puddle. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon blue on the evidence marker tent and its reflection; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 28,
+  "name": "Title screen skyline",
+  "style": "S",
+  "aspect": "16:9",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a vast city skyline under a full moon, seen from a hill, tiny figure in a coat in the foreground. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 29,
+  "name": "Bloody knife",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a kitchen knife lying on a floor, blood on the blade. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the blood; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 30,
+  "name": "Fingerprint on glass",
+  "style": "P",
+  "aspect": "1:1",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a drinking glass with a fingerprint on it, close-up. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon blue on the fingerprint; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 31,
+  "name": "CCTV still",
+  "style": "S",
+  "aspect": "4:3",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a grainy high-angle CCTV still of a figure in a coat at a building gate at night. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 32,
+  "name": "Cracked phone",
+  "style": "P",
+  "aspect": "1:1",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a smartphone with a shattered screen lying face up on wet tarmac. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 33,
+  "name": "Torn train ticket",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a torn plain cardboard train ticket stub with a single punched hole, beside a crumpled blank paper slip, on a dark wooden table, all paper is blank. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "text, numbers, barcode, letters"
+ },
+ {
+  "id": 34,
+  "name": "Stopped wristwatch",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a broken wristwatch with cracked glass, hands stopped. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 35,
+  "name": "Nightclub matchbook",
+  "style": "P",
+  "aspect": "1:1",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: an open matchbook lying on a dark wooden bar counter, two matches torn out, one burnt match beside it, black background. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 36,
+  "name": "Revolver",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: an old six-shot revolver with a round cylinder and wooden grip lying on a desk, beside a few spent cartridge cases. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "pistol, semi-automatic, brass, gold"
+ },
+ {
+  "id": 37,
+  "name": "Case file",
+  "style": "P",
+  "aspect": "4:3",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: an open police case file folder with photos paper-clipped inside, coffee ring stain. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 38,
+  "name": "Evidence bag",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a sealed plastic evidence bag holding a torn piece of cloth stained with blood. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the bloodstain; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 39,
+  "name": "Lipstick cigarette",
+  "style": "P",
+  "aspect": "1:1",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a stubbed-out cigarette in a heavy glass ashtray, the cigarette paper and filter are white, a vivid lipstick print on the filter. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the lipstick print; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "orange filter, yellow filter, tan filter"
+ },
+ {
+  "id": 40,
+  "name": "Ring of keys",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a large iron key ring holding six old skeleton keys, lying on a stone floor. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "handcuffs"
+ },
+ {
+  "id": 41,
+  "name": "Polaroid",
+  "style": "P",
+  "aspect": "1:1",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a polaroid photo of a smiling man, a corner burned away. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 42,
+  "name": "Crumpled note",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a crumpled handwritten note half flattened on a table, ink smudged. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 43,
+  "name": "Evidence board",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: close-up of a corkboard filling the entire frame, mugshot photos, newspaper clippings and handwritten notes pinned in a web, connected by taut string between pins. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the string; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 44,
+  "name": "Icon: good cop",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a round emblem showing an open palm raised in a calm, reassuring gesture, centered, simple silhouette. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "red, tea, cup"
+ },
+ {
+  "id": 45,
+  "name": "Icon: bad cop",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a round emblem showing a clenched fist coming down hard onto a tabletop, cracks and a coffee cup jumping from the impact, side view, centered, bold simple silhouette. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 46,
+  "name": "Icon: bluff",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a round emblem showing a playing card held face down, centered, simple silhouette. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 47,
+  "name": "Icon: silence",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a round emblem showing closed lips sealed shut with a zipper, centered, simple silhouette. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "finger, hand"
+ },
+ {
+  "id": 48,
+  "name": "Stress meter motif",
+  "style": "P",
+  "aspect": "16:9",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: a cracked pane of glass with a heartbeat line running across it. A rain-soaked modern city, timeless noir mood, not tied to any country. The only colour in the whole image is a glowing neon red on the heartbeat line; everything else stays grayscale. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 49,
+  "name": "Badge emblem",
+  "style": "S",
+  "aspect": "1:1",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a metal police badge shaped like a shield, lying flat, an engraved open eye at its center, the badge object only, no person, no lettering. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "neg": "person, face, blindfold"
+ },
+ {
+  "id": 50,
+  "name": "Confession splash",
+  "style": "S",
+  "aspect": "3:4",
+  "prompt": "Low-key, mostly black image. Stippled engraving illustration like dark fantasy book art: dense white ink stipple dots, fine cross-hatching and film grain on a pure black background, like a negative woodcut. Strict grayscale, film noir mood, one hard light source, deep shadows. Subject: a suspect slumped over an interrogation table, head in hands, under one harsh bulb. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark."
+ },
+ {
+  "id": 51,
+  "name": "Suspect state: calm",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: head-and-shoulders portrait of the same middle-aged man, receding hairline, thick moustache, crumpled white shirt with loosened collar, seated in an interrogation room under one bare bulb, calm and smug, a slight smirk, relaxed eyes, arms crossed. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "seed": 4242
+ },
+ {
+  "id": 52,
+  "name": "Suspect state: nervous",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: head-and-shoulders portrait of the same middle-aged man, receding hairline, thick moustache, crumpled white shirt with loosened collar, seated in an interrogation room under one bare bulb, anxious, beads of sweat on his forehead, eyes darting sideways, lips pressed tight. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "seed": 4242
+ },
+ {
+  "id": 53,
+  "name": "Suspect state: broken",
+  "style": "P",
+  "aspect": "3:4",
+  "prompt": "Low-key, dark image on a charcoal-black background. Hand-painted non-photorealistic illustration like a Blender Grease Pencil and EEVEE toon render: loose painterly brush texture, thick sketchy ink outlines, visible strokes, flat shading blocks. Fully desaturated dark grayscale palette, charcoal tones, film noir light. Subject: head-and-shoulders portrait of the same middle-aged man, receding hairline, thick moustache, crumpled white shirt with loosened collar, seated in an interrogation room under one bare bulb, broken down, weeping, face crumpling, one hand pressed to his forehead. A rain-soaked modern city, timeless noir mood, not tied to any country. No colour anywhere: everything is black, white and gray. Full-bleed image, no border, no frame, no white margins. No text, no lettering, no logos, no watermark.",
+  "seed": 4242
+ }
+]
