@@ -1,0 +1,83 @@
+{
+  "label": "after",
+  "url": "http://127.0.0.1:8080",
+  "channel": "msedge",
+  "shots": {
+    "01_title": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\01_title.png",
+    "02_briefing": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\02_briefing.png",
+    "03_interrogation_calm": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\03_interrogation_calm.png",
+    "04_interrogation_stressed": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\04_interrogation_stressed.png",
+    "05_evidence_board": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\05_evidence_board.png",
+    "06_checker_verdict": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\06_checker_verdict.png",
+    "07_end_screen": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\07_end_screen.png",
+    "08_interrogation_phone": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\08_interrogation_phone.png"
+  },
+  "timings_s": {
+    "create_case": 54.58,
+    "turn_1_bad_cop": 14.98,
+    "turn_2_bad_cop": 14.58,
+    "other_1_bluff": 16.28,
+    "other_2_bluff": 37.55,
+    "pin_1": 22.84,
+    "accuse": 1.0
+  },
+  "errors": [],
+  "case_title": "THE LAST LEDGER AT VELOUR HALL",
+  "case_city": "CINDERPORT \u00b7 HOMICIDE \u00b7 NIGHT SHIFT",
+  "lead_suspect": "BRAMWELL OAKES",
+  "stressed_mood": "nervous",
+  "stressed_pulse": "PULSE: QUICKENING",
+  "candidate_pairs": 24,
+  "verdict_valid": true,
+  "verdict_text": "PROVEN LIEChecker: Mireille Solis claimed she remained locked alone in her dressing room from the first flicker of the storm lights until the auxiliary lamps returned, which is directly contradicted by the tumbler on Arthur Vance's desk bearing her lipstick shade and condensation rings placing her in the mezzanine office roughly ten minutes before the fatal strike.",
+  "ending_title": "WRONG SUSPECT",
+  "console_errors": [],
+  "phone_overflow_px": 0,
+  "clip": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\after\\clip.mp4",
+  "clip_info": {
+    "raw_segments_s": 36.55,
+    "clip_duration_s": 43.37,
+    "segments": [
+      {
+        "name": "01_title",
+        "frames": 112,
+        "duration_s": 5.37
+      },
+      {
+        "name": "02_briefing",
+        "frames": 30,
+        "duration_s": 6.44
+      },
+      {
+        "name": "03_interrogation_calm",
+        "frames": 247,
+        "duration_s": 8.96
+      },
+      {
+        "name": "04_interrogation_stressed",
+        "frames": 124,
+        "duration_s": 6.67
+      },
+      {
+        "name": "05_board_select",
+        "frames": 13,
+        "duration_s": 2.6
+      },
+      {
+        "name": "06_board_verdict",
+        "frames": 5,
+        "duration_s": 6.94
+      },
+      {
+        "name": "07_accuse_modal",
+        "frames": 9,
+        "duration_s": 1.99
+      },
+      {
+        "name": "08_end_screen",
+        "frames": 4,
+        "duration_s": 4.36
+      }
+    ]
+  }
+}

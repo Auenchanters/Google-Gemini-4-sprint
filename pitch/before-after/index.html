@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ground Truth — Before &amp; After Studio Pass</title>
+  <style>
+    @font-face {
+      font-family: "Archivo Condensed";
+      src: url("../../ground-truth/src/ground_truth/web/assets/fonts/archivo-condensed-bold.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../../ground-truth/src/ground_truth/web/assets/fonts/inter-regular.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../../ground-truth/src/ground_truth/web/assets/fonts/inter-semibold.woff2") format("woff2");
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("../../ground-truth/src/ground_truth/web/assets/fonts/geistmono-regular.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      --ink: #09090b;
+      --surface: #121215;
+      --surface-2: #1a1a1f;
+      --line: #2a2a31;
+      --line-strong: #4a4a55;
+      --muted: #a1a1aa;
+      --paper: #eaeae5;
+      --white: #f7f7f5;
+      --red: #ff2a3d;
+      --blue: #35c2ff;
+      --head: "Archivo Condensed", "Arial Narrow", sans-serif;
+      --body: "Inter", system-ui, -apple-system, sans-serif;
+      --mono: "Geist Mono", ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font: 400 15px/1.55 var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 0.85rem; flex-wrap: wrap; }
+    .brand h1 {
+      margin: 0;
+      font: 700 1.65rem/1 var(--head);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .brand span {
+      font: 400 0.8rem/1 var(--mono);
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    nav.jump { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    nav.jump a {
+      font: 700 0.88rem/1 var(--head);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--paper);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      padding: 0.45rem 0.8rem;
+      border-radius: 3px;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+    nav.jump a:hover { background: var(--paper); color: var(--ink); }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 1.8rem 1.5rem 4rem; }
+
+    .intro {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      align-items: end;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2rem;
+    }
+    .intro h2 {
+      margin: 0 0 0.5rem;
+      font: 700 clamp(2rem, 4vw, 3.2rem)/1.02 var(--head);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--white);
+    }
+    .intro p { margin: 0; color: var(--muted); max-width: 66ch; }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 0.85rem;
+      border-radius: 3px;
+    }
+    .meta-strip div { display: flex; flex-direction: column; gap: 0.1rem; }
+    .meta-strip dt { font: 400 0.7rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+    .meta-strip dd { margin: 0; font: 700 1.05rem/1.2 var(--head); letter-spacing: 0.04em; color: var(--white); }
+
+    section.block { margin-bottom: 3rem; }
+    .block-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
+    .block-head h2 {
+      margin: 0;
+      font: 700 1.8rem/1.05 var(--head);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .block-head p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    /* Video reel card */
+    .reel-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 1rem;
+    }
+    .reel-card video {
+      width: 100%;
+      max-height: 640px;
+      display: block;
+      background: #000;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+    }
+    .reel-links {
+      margin-top: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font: 400 0.8rem/1.3 var(--mono);
+      color: var(--muted);
+    }
+    .reel-links a { color: var(--paper); text-underline-offset: 3px; }
+
+    /* Drag slider grid */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.35rem;
+    }
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .compare-card.is-wide { grid-column: 1 / -1; }
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+    }
+    .compare-head h3 {
+      margin: 0;
+      font: 700 1.15rem/1.1 var(--head);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--white);
+    }
+    .compare-head .rule-tag {
+      font: 400 0.74rem/1 var(--mono);
+      color: var(--muted);
+    }
+    .compare-note {
+      margin: 0;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+
+    .ba-stage {
+      --pos: 50%;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050506;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+    .ba-stage.is-phone {
+      aspect-ratio: auto;
+      height: 620px;
+      display: grid;
+      place-items: center;
+      background: #070709;
+    }
+    .ba-stage.is-phone .ba-inner {
+      position: relative;
+      width: 286px;
+      height: 618px;
+      border: 2px solid var(--line-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+    }
+    .ba-inner { position: relative; width: 100%; height: 100%; }
+
+    .ba-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .ba-after {
+      clip-path: inset(0 0 0 var(--pos));
+    }
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos);
+      width: 2px;
+      background: var(--white);
+      transform: translateX(-1px);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .ba-knob {
+      position: absolute;
+      top: 50%;
+      left: var(--pos);
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--white);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font: 700 0.78rem/1 var(--mono);
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    }
+    .ba-pill {
+      position: absolute;
+      top: 0.65rem;
+      z-index: 4;
+      padding: 0.18rem 0.5rem;
+      font: 500 0.72rem/1.1 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      color: var(--white);
+      pointer-events: none;
+    }
+    .ba-pill.left { left: 0.65rem; }
+    .ba-pill.right { right: 0.65rem; border-color: var(--white); }
+
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+    .ba-range:focus-visible ~ .ba-knob {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Side-by-side Film Grid */
+    .film-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+    .film-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .film-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--line);
+    }
+    .film-pane { position: relative; background: #000; }
+    .film-pane img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+
+    /* Change Ledger Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.72rem 0.9rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: var(--surface-2);
+      font: 700 0.82rem/1.2 var(--head);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--white);
+    }
+    td.col-skill, td.col-rule {
+      font: 400 0.78rem/1.4 var(--mono);
+      color: var(--paper);
+      white-space: nowrap;
+    }
+    td.col-why { color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+
+    @media (max-width: 960px) {
+      .intro, .slider-grid, .film-pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Ground Truth</h1>
+      <span>Before &amp; After · Studio Pass</span>
+    </div>
+    <nav class="jump" aria-label="Page sections">
+      <a href="#reel">Video reel</a>
+      <a href="#ui-states">8 Game states</a>
+      <a href="#film-frames">8 Film frames</a>
+      <a href="#ledger">Change ledger</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <h2>Noir UI, Character Stage &amp; 3D Film Upgrade</h2>
+        <p>Every capture below comes from live <strong>gemini-4-neon</strong> gameplay (Vertex AI, medium thinking) and local Blender 5.2 EEVEE renders. Drag any handle left or right to compare the baseline (<code>before-studio</code>) against the improved build.</p>
+      </div>
+      <dl class="meta-strip">
+        <div><dt>Baseline tag</dt><dd>before-studio (dfe0251)</dd></div>
+        <div><dt>Checks</dt><dd>32 passed · 97.0% cov</dd></div>
+        <div><dt>Typography</dt><dd>OFL Archivo · Inter · Geist Mono</dd></div>
+        <div><dt>Film relights</dt><dd>8 improved EEVEE shots</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="reel">
+      <div class="block-head">
+        <h2>Side-by-Side Comparison Reel</h2>
+        <p>Matching live gameplay &amp; relit film shots — labelled BEFORE (left) and AFTER (right).</p>
+      </div>
+      <div class="reel-card">
+        <video controls playsinline preload="metadata" src="before_after.mp4"></video>
+        <div class="reel-links">
+          <span>pitch/before-after/before_after.mp4 · 1920×1080 H.264</span>
+          <span>Raw gameplay clips: <a href="before/clip.mp4">before/clip.mp4</a> · <a href="after/clip.mp4">after/clip.mp4</a></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="ui-states">
+      <div class="block-head">
+        <h2>Game UI &amp; Characters (Drag Slider)</h2>
+        <p>All 8 fixed Playwright states captured at 1920×1080 plus 390×844 phone viewport.</p>
+      </div>
+      <div class="slider-grid" id="ui-grid"></div>
+    </section>
+
+    <section class="block" id="film-frames">
+      <div class="block-head">
+        <h2>3D Noir Film Shots (Side by Side)</h2>
+        <p>Exact same timestamps extracted from assembled MP4s before and after relighting, light-linking, and reframing.</p>
+      </div>
+      <div class="film-grid" id="film-grid"></div>
+    </section>
+
+    <section class="block" id="ledger">
+      <div class="block-head">
+        <h2>Change Ledger</h2>
+        <p>What changed, which skill drove it, the rule IDs addressed, and why.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>What changed</th>
+              <th>Skill used</th>
+              <th>Rule ID</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const UI_STATES = [
+      {
+        file: "01_title.png",
+        title: "1. Title Screen",
+        rules: "VL-05 · VL-08 · TYP-04 · CMP-01",
+        note: "Removed fake indoor diagonal CSS rain stripes; self-hosted Archivo Condensed + Inter + Geist Mono; solid high-contrast primary CTA; relit moiré-free room_title.mp4 behind text; audio toggle docked cleanly at top-right."
+      },
+      {
+        file: "02_briefing.png",
+        title: "2. Case Briefing",
+        rules: "VL-04 · COL-02 · CMP-07 · UI-08",
+        note: "Desaturated red bloodstain backdrop so only physical clue cards carry neon red/blue; moved primary CTA above the fold in the header; swapped misleading detective photo next to Victim to chalk-outline art."
+      },
+      {
+        file: "03_interrogation_calm.png",
+        title: "3. Interrogation — Calm",
+        rules: "VL-04 · COL-02 · COL-05 · UI-04",
+        note: "Replaced red ECG bitmap on calm suspects with a monochrome SVG pulse trace + grayscale pressure gauge showing the 60-stress cap lock; gave transcript header an opaque charcoal bar over the background lamp."
+      },
+      {
+        file: "04_interrogation_stressed.png",
+        title: "4. Interrogation — After Bad Cop (Stressed)",
+        rules: "MOT-01 · MOT-12 · UI-04 · DEV-09",
+        note: "Dual-layer crossfade swaps portraits 51→52→53 cleanly; fixed permanent .flinch freeze bug via animationend cleanup; pressure bar and asymmetric breathing visibly react; Speaking/Listening badge and italic mannerisms separate acting from dialogue."
+      },
+      {
+        file: "05_evidence_board.png",
+        title: "5. Evidence Board — Pinned Contradiction",
+        rules: "CMP-07 · COL-05 · MOT-08 · UI-06",
+        note: "Split board into Scene & Witness Evidence vs Suspect Statements; docked Pin Contradiction + Checker verdict in a sticky bottom bar always above the fold; curved catenary neon-red string with draw-in; WCAG-passing dark crimson LIE stamp (6.9:1)."
+      },
+      {
+        file: "06_checker_verdict.png",
+        title: "6. Contradiction Checker Verdict",
+        rules: "UI-04 · VL-08 · craft-floor",
+        note: "100% opaque HUD prevents scrolled headings from ghosting behind nav; framed 1px verdict card (no 4px side-stripe) labels Proven Lie or Credibility loss clearly alongside selection guardrails."
+      },
+      {
+        file: "07_end_screen.png",
+        title: "7. Confession / End Screen",
+        rules: "CMP-04 · UI-08 · TYP-05",
+        note: "Balanced 2-column layout puts ending art, scorecard, and Open Another Case + Inspect Board CTAs above the fold; timeline shows formatted clock times and highlights culprit beats."
+      },
+      {
+        file: "08_interrogation_phone.png",
+        title: "8. Interrogation — Phone Viewport (390×844)",
+        rules: "REV-04 · UI-05 · TYP-03 · CMP-06",
+        note: "Collapsed dispatch banner to 1-line toggle, compacted suspect tabs to a 48px pill bar, and switched portrait stage to a sleek horizontal dossier strip — portrait, pressure meter, 16px transcript, and Ask bar now all sit above the fold with ≥44px tap targets.",
+        phone: true
+      }
+    ];
+
+    const FILM_FRAMES = [
+      {
+        file: "01_street_crane.png",
+        title: "01 · Street Crane (film_intro.mp4 @ 6.5s)",
+        rules: "LGT-14 · CMP-01 · CAM-05",
+        note: "Eliminated six repeating black shadow scallops across the Halcyon base and removed synthetic camera jitter for a clean wet-brick rain crane."
+      },
+      {
+        file: "02_insert_glass.png",
+        title: "02 · Whisky Tumbler Macro (film_intro.mp4 @ 20.5s)",
+        rules: "LGT-11 · MAT-08 · COL-02 · DEV-05",
+        note: "Rebuilt from blown white studio sweep into dark-field noir glass: matte black backdrop, two narrow rear-45° silver rim strips, transparent shadow rays, and a glowing neon-blue whorl fingerprint."
+      },
+      {
+        file: "03_room_leon.png",
+        title: "03 · Interrogation — Leon (film_intro.mp4 @ 25.0s)",
+        rules: "LGT-03 · LGT-08 · LGT-13 · LGT-15 · MOT-12",
+        note: "Light-linked FaceKey, SuspectRim, and EyeCatch strictly to Leon — removed the bright circular spotlight blob on the back wall, sculpted Rembrandt cheek shadows, and added asymmetric breathing."
+      },
+      {
+        file: "04_room_vera.png",
+        title: "04 · Interrogation — Vera (film_intro.mp4 @ 30.0s)",
+        rules: "LGT-08 · QA-10 · DEV-05 · CAM-05",
+        note: "Tucked left arm/thumb cleanly out of frame (no floating thumb above table), removed clipped white desk strip and wall spotlight circle, sculpted shoulder and cheekbones."
+      },
+      {
+        file: "05_room_ada.png",
+        title: "05 · Interrogation — Ada (film_intro.mp4 @ 34.0s)",
+        rules: "DEV-05 · LGT-03 · LGT-08 · LGT-15",
+        note: "Lowered key intensity and widened soft falloff light-linked strictly to Ada: eliminated chalk-white clipped face, harsh horizontal shadow slash across her chest, and wall spotlight blob."
+      },
+      {
+        file: "06_lobby_cctv.png",
+        title: "06 · Lobby CCTV (film_mid.mp4 @ 3.0s)",
+        rules: "CMP-03 · LGT-14 · DEV-05 · QA-10",
+        note: "Moved CCTV camera closer (30mm) so Vera is >2× larger and readable on phones; grounded shoes cleanly; removed stray floating diagonal wire beneath clock; replaced hard circular spotlight with architectural wash; stopped desk from blowing white."
+      },
+      {
+        file: "07_room_leon_broken.png",
+        title: "07 · Leon Broken (film_win.mp4 @ 3.5s)",
+        rules: "LGT-08 · LGT-14 · DEV-05 · MOT-12",
+        note: "Removed wall spotlight blob and pulled back clipped chest/forehead exposure; deepened steep overhead noir shadow across bowed eyes; seated short hair closer to scalp."
+      },
+      {
+        file: "08_room_title.png",
+        title: "08 · Title Background Loop (room_title.mp4 @ 2.0s)",
+        rules: "DEV-05 · DEV-08 · LGT-14 · CMP-09",
+        note: "Darkened brushed metal desk albedo and softened TableKey to remove blown white oval; cleared volumetric cross-hatch moiré and far-chair neck tangent; sculpted fedora and shoulder rim."
+      }
+    ];
+
+    const LEDGER = [
+      ["Self-hosted OFL font triad (Archivo Condensed, Inter, Geist Mono + OFL-*.txt)", "ui-ux-pro-max · impeccable", "TYP-04 (vol 02 p. 96), TYP-09 (vol 02 p. 97)", "Replaced Windows-only Bahnschrift and all-monospace prose with crisp cross-platform hierarchy and ≥16px phone-readable statements."],
+      ["Removed indoor CSS rain-stripe overlay & desaturated red briefing backdrop", "impeccable · look-dev", "VL-04 (vol 01 p. 49), VL-05 (vol 01 p. 50), COL-02 (vol 02 p. 76)", "Restored strict grayscale-everywhere discipline so neon red and blue appear exclusively on clues and proven lies."],
+      ["Unified Emil motion system (tokens, GPU-only transforms, touch-gated hovers, reduced-motion)", "animate · choreograph · improve-animations", "UI-04 (vol 02 p. 112), UI-06 (vol 02 p. 112), MOT-04 (vol 02 p. 137)", "Eliminated permanent .flinch freeze bug, added :active press feedback, smooth reply/meter/pin/verdict/confession choreography, and dynamic prefers-reduced-motion."],
+      ["Dual-layer portrait crossfade (51→52→53), CSS rim/key lighting, Speaking/Listening state & grayscale tension gauge", "ui-as-object · animate", "DEV-09 (vol 02 p. 53), UI-04 (vol 02 p. 112), MOT-12 (vol 02 p. 140)", "Replaced opacity flash and red calm ECG bitmap with seamless portrait transitions, visible tactic pressure deltas, and cap-lock signifiers."],
+      ["Phone-size 390×844 interrogation recomposition", "review-qa · ui-ux-pro-max", "REV-04 (vol 01 p. 81), UI-05 (vol 02 p. 108), TYP-03 (vol 02 p. 89)", "Fixed total above-the-fold burial on mobile: compact HUD, collapsible dispatch bar, horizontal suspect pills, and horizontal character plate put transcript and Ask bar on screen immediately."],
+      ["Sticky Evidence Board dock, split zones, curved red string draw-in, accessible LIE stamp & 2-step Accuse modal", "impeccable · animate", "CMP-07 (vol 02 p. 67), COL-05 (vol 02 p. 79), MOT-08 (vol 02 p. 149)", "Kept Pin CTA and Checker verdict permanently visible, raised LIE stamp contrast from 2.97:1 to 6.9:1, guarded invalid card pairs, and prevented accidental one-click game-ending accusations."],
+      ["Sharpened suspect voice-cadence directives in Case Architect & Suspect Agent prompts", "characters · visual-language", "VL-03 (vol 01 p. 48), MOT-17 (vol 02 p. 145)", "Enforced contrasting sentence length, diction tier, and verbal habits so all three suspects sound unmistakably distinct."],
+      ["Rebuilt insert_glass macro with dark-field rim lighting, transparent shadow rays & vivid UV blue print", "look-dev · blender-lighting-lookdev", "LGT-11 (vol 02 p. 18), MAT-08 (vol 02 p. 36), COL-02 (vol 02 p. 76)", "Fixed the blown-white studio sweep and black side bands so crystal glass edges and the neon-blue fingerprint read like noir forensics."],
+      ["Light-linked FaceKey, SuspectRim & EyeCatch on room_leon, room_vera, room_ada, room_leon_broken; asymmetric breathing; zero camera noise", "look-dev · camera-motion-edit", "LGT-08 (vol 02 p. 15), LGT-13 (vol 02 p. 20), LGT-15 (vol 02 p. 22), CAM-05 (vol 02 p. 123), MOT-12 (vol 02 p. 140)", "Eliminated circular spotlight wall blobs, blown skin highlights, Vera's protruding thumb, and synthetic camera jitter while adding iris catch-lights and natural breathing."],
+      ["Reframed lobby CCTV (30mm), removed stray wall wire, fixed blown desk & relit room_title + street_crane", "look-dev · camera-motion-edit · review-qa", "CMP-03 (vol 02 p. 63), DEV-05 (vol 02 p. 48), DEV-08 (vol 02 p. 52), LGT-14 (vol 02 p. 21), QA-10 (vol 01 p. 95)", "Made Vera phone-readable in CCTV, erased floating geometry and volumetric moiré, and turned street_crane and room_title into crisp noir anchors."]
+    ];
+
+    function makeSliderCard(item) {
+      const card = document.createElement("article");
+      card.className = "compare-card";
+
+      const head = document.createElement("div");
+      head.className = "compare-head";
+      head.innerHTML = `<h3>${item.title}</h3><span class="rule-tag">${item.rules}</span>`;
+
+      const stage = document.createElement("div");
+      stage.className = "ba-stage" + (item.phone ? " is-phone" : "");
+      stage.style.setProperty("--pos", "50%");
+
+      const inner = document.createElement("div");
+      inner.className = "ba-inner";
+      inner.innerHTML = `
+        <img class="ba-img ba-before" src="before/${item.file}" alt="Before — ${item.title}">
+        <img class="ba-img ba-after" src="after/${item.file}" alt="After — ${item.title}">
+        <span class="ba-pill left">Before</span>
+        <span class="ba-pill right">After</span>
+        <div class="ba-divider"></div>
+        <div class="ba-knob" aria-hidden="true">↔</div>
+        <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Compare before and after for ${item.title}">
+      `;
+      const range = inner.querySelector(".ba-range");
+      range.addEventListener("input", () => {
+        stage.style.setProperty("--pos", `${range.value}%`);
+      });
+
+      stage.appendChild(inner);
+
+      const note = document.createElement("p");
+      note.className = "compare-note";
+      note.textContent = item.note;
+
+      card.append(head, stage, note);
+      return card;
+    }
+
+    const uiGrid = document.getElementById("ui-grid");
+    UI_STATES.forEach((item) => uiGrid.appendChild(makeSliderCard(item)));
+
+    const filmGrid = document.getElementById("film-grid");
+    FILM_FRAMES.forEach((item) => {
+      const row = document.createElement("article");
+      row.className = "film-row";
+      row.innerHTML = `
+        <div class="compare-head">
+          <h3>${item.title}</h3>
+          <span class="rule-tag">${item.rules}</span>
+        </div>
+        <div class="film-pair">
+          <div class="film-pane">
+            <span class="ba-pill left">Before</span>
+            <img src="before/film/${item.file}" alt="Before — ${item.title}">
+          </div>
+          <div class="film-pane">
+            <span class="ba-pill right">After</span>
+            <img src="after/film/${item.file}" alt="After — ${item.title}">
+          </div>
+        </div>
+        <p class="compare-note">${item.note}</p>
+      `;
+      filmGrid.appendChild(row);
+    });
+
+    const tbody = document.getElementById("ledger-body");
+    LEDGER.forEach(([what, skill, rule, why]) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${what}</td>
+        <td class="col-skill">${skill}</td>
+        <td class="col-rule">${rule}</td>
+        <td class="col-why">${why}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

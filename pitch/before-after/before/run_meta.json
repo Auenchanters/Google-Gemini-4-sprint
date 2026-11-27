@@ -1,0 +1,85 @@
+{
+  "label": "before",
+  "url": "http://127.0.0.1:8080",
+  "channel": "msedge",
+  "shots": {
+    "01_title": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\01_title.png",
+    "02_briefing": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\02_briefing.png",
+    "03_interrogation_calm": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\03_interrogation_calm.png",
+    "04_interrogation_stressed": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\04_interrogation_stressed.png",
+    "05_evidence_board": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\05_evidence_board.png",
+    "06_checker_verdict": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\06_checker_verdict.png",
+    "07_end_screen": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\07_end_screen.png",
+    "08_interrogation_phone": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\08_interrogation_phone.png"
+  },
+  "timings_s": {
+    "create_case": 61.73,
+    "turn_1_bad_cop": 36.53,
+    "turn_2_bad_cop": 12.76,
+    "other_1_bluff": 11.28,
+    "other_2_bluff": 21.89,
+    "pin_1": 9.8,
+    "accuse": 0.56
+  },
+  "errors": [],
+  "case_title": "LAST CALL AT THE BRASS LANTERN",
+  "case_city": "VESPERA \u00b7 HOMICIDE \u00b7 NIGHT SHIFT",
+  "lead_suspect": "ARTHUR BELL",
+  "stressed_mood": "nervous",
+  "stressed_pulse": "PULSE: QUICKENING",
+  "candidate_pairs": 20,
+  "verdict_valid": true,
+  "verdict_text": "Checker: The lipstick-smudged cabaret program found outside the second-floor dressing alcove places Margo Kestrel in the hallway at 23:12, directly refuting her claim that she stayed locked inside her dressing room from 23:05 until 23:45 without entering the hallway.",
+  "ending_title": "WRONG SUSPECT",
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "phone_overflow_px": 0,
+  "clip": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\before-after\\before\\clip.mp4",
+  "clip_info": {
+    "raw_segments_s": 38.49,
+    "clip_duration_s": 44.07,
+    "segments": [
+      {
+        "name": "01_title",
+        "frames": 149,
+        "duration_s": 7.2
+      },
+      {
+        "name": "02_briefing",
+        "frames": 15,
+        "duration_s": 7.12
+      },
+      {
+        "name": "03_interrogation_calm",
+        "frames": 152,
+        "duration_s": 6.73
+      },
+      {
+        "name": "04_interrogation_stressed",
+        "frames": 169,
+        "duration_s": 7.34
+      },
+      {
+        "name": "05_board_select",
+        "frames": 5,
+        "duration_s": 2.55
+      },
+      {
+        "name": "06_board_verdict",
+        "frames": 4,
+        "duration_s": 7.02
+      },
+      {
+        "name": "07_accuse_modal",
+        "frames": 4,
+        "duration_s": 1.85
+      },
+      {
+        "name": "08_end_screen",
+        "frames": 4,
+        "duration_s": 4.24
+      }
+    ]
+  }
+}
