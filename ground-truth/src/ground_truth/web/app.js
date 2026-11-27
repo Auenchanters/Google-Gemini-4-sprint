@@ -566,9 +566,7 @@ function renderDispatch() {
     return;
   }
   const latest = v.dispatches[v.dispatches.length - 1];
-  const isPhone = window.innerWidth <= 900;
-  const collapsed = isPhone ? !state.dispatchExpanded : false;
-  banner.className = "dispatch-banner" + (collapsed ? " is-collapsed" : "");
+  banner.className = "dispatch-banner" + (state.dispatchExpanded ? " is-expanded" : "");
   if (latest.action_type === "inject_evidence" && latest.accent) {
     banner.classList.add("is-clue", `accent-${latest.accent}`);
   }
@@ -585,9 +583,8 @@ function renderDispatch() {
   }
   const tog = $("#dispatch-toggle");
   if (tog) {
-    tog.hidden = !isPhone;
-    tog.setAttribute("aria-expanded", String(!collapsed));
-    tog.textContent = collapsed ? "Details" : "Hide";
+    tog.setAttribute("aria-expanded", String(state.dispatchExpanded));
+    tog.textContent = state.dispatchExpanded ? "Hide" : "Details";
   }
 
   const histWrap = $("#dispatch-history-wrap");

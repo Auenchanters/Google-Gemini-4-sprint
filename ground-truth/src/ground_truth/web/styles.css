@@ -454,12 +454,19 @@ h1:focus, h2:focus { outline: none; }
 
 .brief-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem 1.5rem;
   flex-wrap: wrap;
-  padding-bottom: 0.9rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--line);
+}
+.brief-head > div { flex: 1 1 420px; min-width: 0; }
+.brief-go-top { flex: none; }
+.brief-foot { display: none; }
+@media (max-width: 900px) {
+  .brief-foot { margin-top: 1.25rem; display: flex; justify-content: stretch; }
+  .brief-foot .btn { width: 100%; }
 }
 .brief-meta {
   margin: 0 0 0.35rem;
@@ -575,8 +582,6 @@ h1:focus, h2:focus { outline: none; }
 .clue-row img.force-grey, .card img.force-grey { filter: grayscale(1) contrast(1.08); }
 .clue-row .clue-desc { margin: 0; line-height: 1.4; color: var(--muted); }
 
-.brief-foot { margin-top: 1.4rem; display: flex; justify-content: flex-end; }
-
 /* ---------- 3. Interrogation Room ---------- */
 #room { position: relative; }
 #room::before {
@@ -640,6 +645,7 @@ h1:focus, h2:focus { outline: none; }
 }
 .dispatch-body p { margin: 0 0 0.35rem; max-width: 78ch; }
 .dispatch-whisper { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+.dispatch-toggle { display: none; }
 .dispatch-banner.is-collapsed .dispatch-body { display: none; }
 .dispatch-history { margin-top: 0.4rem; font-size: 0.82rem; color: var(--muted); }
 .dispatch-history summary { cursor: pointer; color: var(--paper); }
@@ -873,7 +879,7 @@ h1:focus, h2:focus { outline: none; }
   flex-direction: column;
   gap: 0.5rem;
 }
-.stage-id { display: flex; flex-direction: column; gap: 0.15rem; }
+.stage-id { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .stage-plate strong {
   font-family: var(--head);
   font-size: 1.45rem;
@@ -1263,8 +1269,8 @@ h1:focus, h2:focus { outline: none; }
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 1.15rem 0.95rem;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.9rem 0.8rem;
   align-items: start;
 }
 
@@ -1344,7 +1350,7 @@ h1:focus, h2:focus { outline: none; }
   border-radius: 2px;
 }
 .card-head-row { display: flex; align-items: center; gap: 0.55rem; }
-.card.ev img { aspect-ratio: 16/10; object-fit: cover; width: 100%; border-radius: 1px; }
+.card.ev img { aspect-ratio: 16/8.5; object-fit: cover; width: 100%; border-radius: 1px; }
 .card.accent-blue { border-color: var(--blue); }
 .card.accent-red { border-color: var(--red); }
 
@@ -1628,20 +1634,22 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.84); }
   .hud { padding: 0.4rem 0.65rem; gap: 0.35rem 0.5rem; }
   .hud-left { width: 100%; justify-content: space-between; gap: 0.5rem; }
   .case { font-size: 0.86rem; max-width: 24ch; }
-  .hud-nav { width: 100%; justify-content: space-between; gap: 0.3rem; }
-  .hud-nav .btn { flex: 1; font-size: 0.8rem; min-height: 40px; padding: 0.35rem 0.45rem; }
-  .hud-nav .btn-icon { flex: 0 0 40px; }
+  .hud-nav { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0.28rem; }
+  .hud-nav .btn { flex: 1 1 auto; font-size: 0.74rem; min-height: 40px; padding: 0.3rem 0.35rem; letter-spacing: 0.03em; white-space: nowrap; }
+  .hud-nav .btn-icon { flex: 0 0 38px; width: 38px; }
 
   .paper { padding: 1rem 0.85rem 2.2rem; }
   .victim { grid-template-columns: 1fr; }
   .suspect-row { grid-template-columns: 1fr; }
 
   .dispatch-banner { margin: 0.45rem 0.65rem 0; padding: 0.4rem 0.65rem; }
+  .dispatch-toggle { display: inline-flex; }
+  .dispatch-banner:not(.is-expanded) .dispatch-body { display: none; }
   .room-grid { grid-template-columns: 1fr; gap: 0.55rem; padding: 0.5rem 0.65rem 1.4rem; }
 
   /* Compact single-row horizontal suspect switcher on phone (~50px tall!) */
   .suspect-tabs { flex-direction: row; gap: 0.4rem; }
-  .suspect-tabs .tab { flex: 1; padding: 0.35rem 0.4rem; min-height: 48px; }
+  .suspect-tabs .tab { flex: 1; min-width: 0; padding: 0.35rem 0.4rem; min-height: 48px; }
   .suspect-tabs .tab-head { gap: 0.38rem; }
   .suspect-tabs .tab img { width: 32px; height: 32px; }
   .suspect-tabs .tab-name { font-size: 0.82rem; }
@@ -1650,17 +1658,18 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.84); }
   /* Compact horizontal character header on phone so transcript + controls fit ABOVE THE FOLD! */
   .stage {
     display: grid;
-    grid-template-columns: 88px 1fr;
+    grid-template-columns: 88px minmax(0, 1fr);
     align-items: stretch;
   }
   .stage-frame { aspect-ratio: 3/4; height: 100%; min-height: 112px; }
   .stage-live-pill { left: 0.25rem; bottom: 0.25rem; font-size: 0.62rem; padding: 0.12rem 0.35rem; }
-  .stage-plate { padding: 0.5rem 0.65rem; gap: 0.3rem; justify-content: center; }
+  .stage-plate { padding: 0.5rem 0.65rem; gap: 0.3rem; justify-content: center; min-width: 0; }
   .stage-plate strong { font-size: 1.15rem; }
   .stage-role { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .metric-chip { font-size: 0.68rem; padding: 0.1rem 0.38rem; }
   .meter-block { padding-top: 0.3rem; gap: 0.25rem; }
-  .meter-head { font-size: 0.68rem; }
+  .meter-head { font-size: 0.68rem; flex-wrap: nowrap; }
+  .cap-tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14ch; }
   .ecg-strip { display: none; }
 
   .log { height: 220px; padding: 0.75rem 0.8rem; }
