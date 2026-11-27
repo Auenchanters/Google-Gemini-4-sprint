@@ -124,11 +124,21 @@ const CUT = (() => {
     v.remove();
   }
 
+  function releaseAudio(a) {
+    if (!a) return;
+    try { a.pause(); } catch {}
+    if (typeof HTMLAudioElement !== 'undefined' && a instanceof HTMLAudioElement) {
+      a.onerror = null;
+      a.removeAttribute('src');
+      a.load();
+    }
+  }
+
   function finish() {
     if (!run) return;
     const { raf, audio, onDone, back, film } = run;
     cancelAnimationFrame(raf);
-    audio.pause();
+    releaseAudio(audio);
     if (film) { releaseVideo(film); stage.hidden = false; }
     bg.replaceChildren();
     run = null;
@@ -186,6 +196,7 @@ const CUT = (() => {
     const shots = scene.shots;
     const starts = shots.reduce((a, s) => [...a, a[a.length - 1] + s.dur], [0]);
     const audio = new Audio(`cutscenes/media/${name}.mp3`);
+    audio.onerror = () => {};
     audio.play().catch(() => {}); // no sound is fine: the picture keeps its own clock
     root.hidden = false;
     document.body.classList.add('cs-on');

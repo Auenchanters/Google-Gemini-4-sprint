@@ -1,0 +1,86 @@
+{
+  "model": "inherit (Model C - Game & Noir Art Judge)",
+  "score": 55,
+  "subscores": {
+    "noir_gameplay_and_deduction_loop": 11,
+    "suspect_character_depth_and_ai_acting": 11,
+    "animated_characters_and_visual_polish": 12,
+    "ux_accessibility_and_feedback": 9,
+    "universal_setting_and_judge_demo_impact": 12
+  },
+  "defects": [
+    {
+      "severity": "critical",
+      "file": "ground-truth/src/ground_truth/engine.py",
+      "issue": "Order-dependent unwinnable soft-lock: pinning 2 lies early leaves culprit at stress 85 (<100) while QUESTION_STRESS_CAP=60 blocks positive questioning stress gains.",
+      "required_fix": "Decouple questioning stress cap from contradiction stress (cap = min(BREAK_THRESHOLD, QUESTION_STRESS_CAP + 35 * proven_lies))."
+    },
+    {
+      "severity": "critical",
+      "file": "ground-truth/src/ground_truth/views.py",
+      "issue": "Portrait-to-character mismatch and static portraits for suspects 1 & 2.",
+      "required_fix": "Add portrait_archetype alignment in Case Architect and Suspect models, unify interrogation-lamp framing, add stress-state visual treatments for all 3 suspects, and preload 52/53."
+    },
+    {
+      "severity": "critical",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Missing loading states, race conditions, input cleared before fetch, and silent accusation error failures during 5-15s Gemini calls.",
+      "required_fix": "Add visible aria-busy loading indicator, lock all mutating controls while busy, preserve input/selections until success, and display global/accusation errors in an always-visible banner."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/agents.py",
+      "issue": "Blind Adaptive Director (missing suspect names/active room/transcript), unreferenced holding-cell whispers in suspect prompts, unpinnable Director tips, and single-shot 1500ms poll.",
+      "required_fix": "Pass full suspect roster, active suspect, and recent transcript to Director; inject holding-cell whispers into suspect prompts; convert witness tips and alibi cracks into pinnable cards with dispatch history; use multi-step backoff polling."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Gameplay readability gaps: missing proven-lies progress on tabs/stage, unexplained tactics with unused trust/fear, unfiltered mixed transcript, and static suggested questions.",
+      "required_fix": "Show proven lies and demeanor cue on tabs/stage, explain tactics with deterministic engine modifiers, add suspect transcript filter + 'You -> Name' labels, and generate contextual suggested questions."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/agents.py",
+      "issue": "Thin suspect voice differentiation, missing co-suspect names/role stances, and mandatory non-empty statement_card forcing fluff cards.",
+      "required_fix": "Add explicit culprit/innocent stances, co-suspect names/roles, speech_register, stress/trust/fear acting bands, and optional empty statement_card."
+    },
+    {
+      "severity": "high",
+      "file": "prototype/film/shots.py",
+      "issue": "Visible 3D Blender QC defects (Vera raised left thumb & neck seam, apt9b floating desk lamp, street_detective thick rain sticks & heel, insert_glass washed-out UV print) and disconnect from live web game.",
+      "required_fix": "Fix all 4 Blender shots, re-render/reassemble, and integrate lightweight looping noir backdrop into live web client."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/styles.css",
+      "issue": "Non-clue neon --blue used on dispatch banner and system errors; .pulse lacks overflow: hidden.",
+      "required_fix": "Restrict --blue/--red strictly to clues and proven lies; style system errors and non-clue dispatches in crisp monochrome; add overflow: hidden to .pulse."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Focus loss on tab rebuild, aria-live re-announcement on #log rebuild, missing .tactic position:relative, fragile drawStrings(), and misleading duplicate-pin styling.",
+      "required_fix": "Update tabs/cards in place, use dedicated aria-live announcer, add ResizeObserver + fonts.ready, skip renderBoard after game over, and style duplicate pins accurately."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Audio toggle unavailable on title/end screens with abrupt gain cut and loop click; mobile layout crushes 4-col tactics, crops portraits, and uses background-attachment:fixed.",
+      "required_fix": "Make audio toggle globally accessible, smoothly ramp gain + crossfade buffer + suspend AudioContext, fix mobile 2x2 tactics/portrait framing/HUD/background scroll."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/guardrails.py",
+      "issue": "Incomplete universal-setting regex and enforcement only on generate_case(), plus recognizable real skyline landmarks on title screen.",
+      "required_fix": "Expand universal-city regex (cities, agencies, currencies, nationalities), enforce/sanitize across all agents, and upgrade title backdrop."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Ending drops final_reaction, omits portraits/scorecard, Evidence Board lacks proven contradiction history, and missing 3-step loop onboarding cue.",
+      "required_fix": "Render final_reaction + confession, add scorecard & portraits on ending, keep Proven Contradictions list on board, and add concise 3-step loop cue."
+    }
+  ],
+  "summary": "Ambitious noir premise and clean zero-innerHTML structure, but held back to 55/100 by critical stress-cap soft-lock, portrait-to-character mismatch & static secondary suspects, missing loading/error UX during Gemini calls, blind Director/holding cell, 4 visible Blender shot artifacts, and accessibility/responsive polish gaps."
+}

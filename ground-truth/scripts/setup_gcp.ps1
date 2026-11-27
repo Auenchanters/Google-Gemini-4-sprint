@@ -1,8 +1,8 @@
-# One-time Google Cloud project setup for Ground Truth on Cloud Run + Vertex AI.
+# One-time Google Cloud project setup for Ground Truth on Cloud Run + Vertex AI + Firestore.
 # Usage:
 #   gcloud auth login                                # sign in with the account owning geminisprints26blr-3895
 #   gcloud auth application-default login            # for local Vertex AI calls
-#   ./scripts/setup_gcp.ps1                          # enables APIs, configures gcloud profile, grants IAM roles
+#   ./scripts/setup_gcp.ps1                          # enables APIs, Firestore DB, gcloud profile, IAM roles
 param(
     [string]$Project = "geminisprints26blr-3895",
     [string]$Region = "asia-south1",
@@ -39,9 +39,15 @@ $apis = @(
 Write-Host "Enabling required Google Cloud APIs..."
 gcloud services enable @apis --project $Project
 
+Write-Host "Ensuring default Firestore Native database exists in $Region..."
+$dbCheck = gcloud firestore databases describe --database="(default)" --project $Project --format="value(name)" 2>$null
+if (-not $dbCheck) {
+    gcloud firestore databases create --database="(default)" --location=$Region --type=firestore-native --project $Project
+}
+
 $sa = "$projectNumber-compute@developer.gserviceaccount.com"
-Write-Host "Granting Cloud Build, Vertex AI, and Firestore roles to $sa..."
-foreach ($role in @("roles/aiplatform.user", "roles/cloudbuild.builds.builder", "roles/datastore.user", "roles/logging.logWriter")) {
+Write-Host "Granting Cloud Run Builder, Cloud Build, Vertex AI, Firestore, and Logging roles to $sa..."
+foreach ($role in @("roles/aiplatform.user", "roles/run.builder", "roles/cloudbuild.builds.builder", "roles/datastore.user", "roles/logging.logWriter")) {
     gcloud projects add-iam-policy-binding $Project `
         --member="serviceAccount:$sa" `
         --role=$role `

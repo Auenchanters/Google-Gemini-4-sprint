@@ -225,9 +225,9 @@ def tumbler(loc, facing):
     ridge = nt.nodes.new("ShaderNodeMapRange")
     ridge.inputs["From Min"].default_value, ridge.inputs["From Max"].default_value = 0.45, 0.62
     nt.links.new(w.outputs["Fac"], ridge.inputs["Value"])
-    k = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", ridge.outputs["Result"], oval.outputs["Result"]), 4.0)
+    k = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", ridge.outputs["Result"], oval.outputs["Result"]), 2.6)
     bs = nt.nodes["Principled BSDF"]
-    bs.inputs["Emission Color"].default_value = (0.1, 0.55, 1.0, 1)
+    bs.inputs["Emission Color"].default_value = (0.03, 0.42, 1.0, 1)
     nt.links.new(k, bs.inputs["Emission Strength"])
     gt.add_mat(g, gm)
     # empty: he finished the drink (a liquid surface refracted into a bright wedge)
@@ -294,9 +294,10 @@ def set_apt9b():
     gt.world(color=0.002, fog=0.02)
     room(6, 5, 3, "decrepit_wallpaper", "wood_floor_worn", wall_scale=0.8, window=(0.6, 1.6, 1.6, 1.8))
     gt.model("Rockingchair_01", loc=(-1.6, 0.9, 0), rot=(math.radians(82), 0, math.radians(30)))
-    gt.model("wooden_table_02", loc=(1.7, 1.2, 0), rot=(0, 0, math.radians(8)))
+    table = gt.model("wooden_table_02", loc=(1.7, 1.2, 0), rot=(0, 0, math.radians(8)))
+    table_top = gt.bounds(table)[1].z
     gt.model("vintage_cabinet_01", loc=(-2.6, 2.0, 0), rot=(0, 0, math.radians(90)))
-    lamp = gt.model("desk_lamp_arm_01", loc=(1.45, 1.35, 0.8), scale=0.7)
+    lamp = gt.model("desk_lamp_arm_01", loc=(1.45, 1.35, table_top), scale=0.7)
     lamp_light(lamp, 40)
     # Elias on his back under a sheet, shoes showing; the pool spreads from under it
     yaw = math.radians(100)
@@ -313,7 +314,7 @@ def set_apt9b():
     w = gt.model("vintage_pocket_watch", loc=(-0.6, -0.9, 0.0), rot=(math.radians(-90), 0, math.radians(20)))
     set_hands(w, child(w, "vintage_pocket_watch"), 10, 50)
     gt.model("fish_knife", loc=(0.95, -0.95, 0.0), rot=(math.radians(90), 0, math.radians(-30)))
-    gx, gy, gz = 1.75, 1.0, 0.8
+    gx, gy, gz = 1.75, 1.0, table_top
     tumbler((gx, gy, gz), math.atan2(-0.35, -0.45))  # the print faces the insert_glass camera
     area((c.x + 0.6, c.y - 1.6, 1.8), (c.x, c.y, 0.1), 15, 1.5)  # soft top-side light so the sheet's folds read
     lightning([70, 150])
@@ -356,9 +357,10 @@ def set_room(detective=False):
 def set_lobby(lamp_on=True, dawn=False):
     gt.world(color=0.02 if dawn else 0.002, fog=0.02)
     room(8, 7, 3.6, "decrepit_wallpaper", "dirty_concrete", wall_scale=0.7)
-    gt.model("wooden_table_02", loc=(1.8, 1.2, 0), rot=(0, 0, math.radians(90)))
+    table = gt.model("wooden_table_02", loc=(1.8, 1.2, 0), rot=(0, 0, math.radians(90)))
+    table_top = gt.bounds(table)[1].z
     gt.model("painted_wooden_chair_01", loc=(2.75, 1.2, 0), rot=(0, 0, math.radians(-90)), tint=CHAIR_TINT)
-    lamp = gt.model("desk_lamp_arm_01", loc=(1.7, 0.9, 0.8), rot=(0, 0, math.radians(200)), scale=0.7)
+    lamp = gt.model("desk_lamp_arm_01", loc=(1.7, 0.9, table_top), rot=(0, 0, math.radians(200)), scale=0.7)
     clock = gt.model("wall_clock", loc=(1.8, 3.5, 2.4), ground=False)  # back flat on the back wall, face into the room
     set_hands(clock, child(clock, "wall_clock"), 10, 45)
     if lamp_on:
@@ -395,9 +397,9 @@ def shot(name):
         pr = bpy.data.objects.new("PrintFocus", None)  # focus on the print on the glass wall, not the glass centre
         bpy.context.scene.collection.objects.link(pr)
         pr.location = (gx + 0.044 * math.cos(f), gy + 0.044 * math.sin(f), gz)
-        area((gx + 0.5, gy + 0.45, gz + 0.35), (gx, gy, gz), 25, 0.6)  # a soft back-light so the glass reads as glass
-        card = gt.plane("BackCard", (gx + 0.55, gy + 0.43, gz + 0.08), (0.5, 0.35), gt.flat("M_Card", 0.5, 0.9, emit=0.35),
-                        rot=(math.pi / 2, 0, f + math.pi / 2))  # far out of focus: a bright field for the glass to refract
+        area((gx + 0.5, gy + 0.45, gz + 0.35), (gx, gy, gz), 7, 0.5)  # restrained rim-light so glass silhouette reads without washing out UV blue
+        card = gt.plane("BackCard", (gx + 0.55, gy + 0.43, gz + 0.08), (0.5, 0.35), gt.flat("M_Card", 0.04, 0.92, emit=0.03),
+                        rot=(math.pi / 2, 0, f + math.pi / 2))  # dark charcoal backdrop lets the neon blue UV print pop cleanly
         gt.camera([(1, (gx - 0.45, gy - 0.35, gz + 0.12), (gx, gy, gz)), (fr, (gx - 0.33, gy - 0.25, gz + 0.08), (gx, gy, gz))],
                   lens=85, fstop=4.0, focus=pr, shake=0.002)
     elif name.startswith("room_"):
@@ -432,11 +434,16 @@ def shot(name):
             # angled closer to camera so both eyes and her poised turn toward the detective read clearly
             rig, body = chars.make("vera", loc=(0, 1.15, 0), rot_z=math.radians(18), pose="anrico_sitting02")
             seat(rig, 0.47)
-            # relax the raised left arm so her splayed fingers drop naturally onto the table out of the frame edge
+            # relax the raised left arm and curl the hand/thumb cleanly below the desk edge
             if "upperarm01.L" in rig.pose.bones:
-                rig.pose.bones["upperarm01.L"].rotation_euler.x += math.radians(16)
+                rig.pose.bones["upperarm01.L"].rotation_euler.x += math.radians(30)
             if "lowerarm01.L" in rig.pose.bones:
-                rig.pose.bones["lowerarm01.L"].rotation_euler.x += math.radians(28)
+                rig.pose.bones["lowerarm01.L"].rotation_euler.x += math.radians(42)
+            if "wrist.L" in rig.pose.bones:
+                rig.pose.bones["wrist.L"].rotation_euler.x += math.radians(28)
+            for tb in ("thumb01.L", "thumb02.L", "thumb03.L"):
+                if tb in rig.pose.bones:
+                    rig.pose.bones[tb].rotation_euler.x += math.radians(35)
             if "FaceKey" in bpy.data.objects:
                 bpy.data.objects["FaceKey"].data.energy = 88
             chars.idle(rig, fr, seed=2, look=5.0, nod=2.2, turn=(18, 64, 15.0), body=body, mood="guarded")
@@ -480,9 +487,9 @@ def shot(name):
     elif name == "street_detective":
         import set_street
         set_street.build_street(fr)
-        rig, body = chars.make("detective", loc=(-7.0, 5.6, 0.16), rot_z=math.radians(160), pose="callharvey3d_standingatease")
+        rig, body = chars.make("detective", loc=(-7.0, 6.45, 0.16), rot_z=math.radians(160), pose="callharvey3d_standingatease")
         chars.idle(rig, fr, seed=7, look=4.0, nod=2.2, turn=(24, 96, -16.0), body=body, mood="calm")
-        gt.camera([(1, (-6.0, 2.8, 1.7), (-7.0, 5.6, 1.6)), (fr, (-4.0, -1.0, 4.0), (-7.0, 5.6, 1.4))], lens=32, fstop=4.0, shake=0.006)
+        gt.camera([(1, (-6.0, 3.3, 1.7), (-7.0, 6.45, 1.6)), (fr, (-4.0, -0.4, 4.0), (-7.0, 6.45, 1.4))], lens=32, fstop=4.0, shake=0.006)
     grade()
 
 

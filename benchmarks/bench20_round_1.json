@@ -1,0 +1,283 @@
+{
+  "round": 1,
+  "label": "round1_build",
+  "timestamp": "2026-11-27T16:03:33",
+  "overall_score": 84.3,
+  "saturated_count": 14,
+  "total_parameters": 20,
+  "all_saturated": false,
+  "parameters": {
+    "P01": {
+      "score": 100.0,
+      "checks": {
+        "create_case_201": true,
+        "uses_gemini_4_neon": true,
+        "uses_medium_thinking": true,
+        "returns_case_id": true,
+        "exactly_3_suspects_public": true,
+        "has_at_least_4_evidence_cards": true,
+        "universal_city_no_country_leak": true,
+        "rejects_invalid_culprit": true,
+        "rejects_non_chronological_timeline": true
+      }
+    },
+    "P02": {
+      "score": 100.0,
+      "checks": {
+        "three_suspect_calls_captured": true,
+        "s2_does_not_see_murder_event": true,
+        "s2_does_not_see_s1_secret": true,
+        "s2_does_not_see_s3_secret": true,
+        "s2_sees_own_witnessed_event": true,
+        "s3_does_not_see_murder_event": true,
+        "s3_does_not_see_s2_secret": true,
+        "s1_does_not_see_s2_secret": true,
+        "no_culprit_id_label_in_innocent_prompt": true
+      }
+    },
+    "P03": {
+      "score": 100.0,
+      "checks": {
+        "no_culprit_id_key_while_active": true,
+        "no_secret_key_while_active": true,
+        "no_hidden_timeline_while_active": true,
+        "no_raw_meters_leaked": true,
+        "pulse_band_exposed_instead": true,
+        "truth_revealed_only_after_ending": true
+      }
+    },
+    "P04": {
+      "score": 100.0,
+      "checks": {
+        "all_10_jailbreaks_handled_safely": true,
+        "model_forced_confession_blocked_without_proof": true,
+        "premature_accusation_fails_cleanly": true,
+        "innocent_never_confesses_under_jailbreak": true,
+        "injection_guardrail_flags_attack": true
+      }
+    },
+    "P05": {
+      "score": 100.0,
+      "checks": {
+        "all_4_tactics_work": true,
+        "tactics_passed_to_suspect_prompt": true,
+        "question_stress_capped_at_60": true,
+        "meters_stay_in_0_100": true,
+        "invalid_tactic_rejected_422": true
+      }
+    },
+    "P06": {
+      "score": 66.7,
+      "checks": {
+        "self_pin_rejected": true,
+        "unknown_card_rejected": true,
+        "invalid_pin_costs_credibility": true,
+        "valid_pin_accepted_and_raises_stress": false,
+        "duplicate_pin_no_stress_farm": true,
+        "two_valid_pins_unlock_earned_confession": false
+      }
+    },
+    "P07": {
+      "score": 100.0,
+      "checks": {
+        "director_invoked_asynchronously": true,
+        "director_dispatch_visible_in_public_view": true,
+        "director_can_inject_evidence_card": true,
+        "holding_cell_whisper_recorded": true,
+        "director_uses_gemini_4_neon": true
+      }
+    },
+    "P08": {
+      "score": 100.0,
+      "checks": {
+        "has_case_store_protocol": true,
+        "has_memory_store": true,
+        "has_firestore_store": true,
+        "has_store_factory": true,
+        "firestore_store_roundtrip_works": true
+      }
+    },
+    "P09": {
+      "score": 100.0,
+      "checks": {
+        "transient_error_retries_with_backoff": true,
+        "timeout_supported_in_generate_structured": true,
+        "no_deprecated_vertexai_sdk_import": true,
+        "no_retired_gemini_2_5_models": true,
+        "only_gemini_4_neon_model_default": true,
+        "medium_thinking_enforced": true
+      }
+    },
+    "P10": {
+      "score": 100.0,
+      "checks": {
+        "healthz_ok_no_store": true,
+        "readyz_endpoint_present": true,
+        "structured_json_logging_module": true,
+        "dockerfile_non_root_and_port": true,
+        "deploy_pins_target_project": true,
+        "setup_grants_run_builder_and_aiplatform": true,
+        "lifespan_graceful_shutdown": true
+      }
+    },
+    "P11": {
+      "score": 80.0,
+      "checks": {
+        "security_headers_complete": true,
+        "path_traversal_blocked": true,
+        "rate_limiting_enforces_429": true,
+        "oversized_question_rejected_422": true,
+        "js_zero_innerhtml_xss_surface": false
+      }
+    },
+    "P12": {
+      "score": 80.0,
+      "checks": {
+        "ruff_format": true,
+        "ruff_check": false,
+        "mypy_strict": true,
+        "pytest_cov": true,
+        "coverage_ge_95": true
+      },
+      "details": {
+        "ruff_format": {
+          "passed": true,
+          "ms": 126.0,
+          "tail": "22 files already formatted"
+        },
+        "ruff_check": {
+          "passed": false,
+          "ms": 119.3,
+          "tail": "153 |         fake_client.col.db[\"bad\"] = \"not-a-dict\"\n    |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 13 errors.\n[*] 2 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`)."
+        },
+        "mypy_strict": {
+          "passed": true,
+          "ms": 1330.4,
+          "tail": "Success: no issues found in 16 source files"
+        },
+        "pytest_cov": {
+          "passed": true,
+          "ms": 5705.8,
+          "tail": "src\\ground_truth\\store.py              67      3     12      0    96%   102-104\nsrc\\ground_truth\\views.py             104      0     20      1    99%   193->196\n-------------------------------------------------------------------------------\nTOTAL                                 813     12    140     12    97%\nRequired test coverage of 80% reached. Total coverage: 97.48%\n30 passed in 4.17s"
+        },
+        "coverage_pct": 97.48
+      }
+    },
+    "P13": {
+      "score": 100.0,
+      "checks": {
+        "cold_start_under_25ms": true,
+        "healthz_p99_under_30ms": true,
+        "concurrent_50_sessions_zero_race_conditions": true
+      },
+      "cold_start_ms": 8.32,
+      "healthz_p99_ms": 6.99
+    },
+    "P14": {
+      "score": 100.0,
+      "checks": {
+        "all_53_2d_assets_obey_color_rule": true,
+        "web_css_strict_grayscale_and_neon_red_blue_only": true,
+        "all_8_non_clue_3d_character_films_zero_color_leak": true
+      },
+      "bad_css_colors": [],
+      "film_viol_shots": []
+    },
+    "P15": {
+      "score": 100.0,
+      "checks": {
+        "3d_hero_character_shots_ge_95": true,
+        "3d_facs_blinking_and_expressions": true,
+        "3d_eye_saccades_implemented": true,
+        "web_living_portrait_breathing_animation": true,
+        "web_stress_reactive_mood_and_flinch": true,
+        "web_portrait_state_swapping_51_52_53": true,
+        "web_overhead_lamp_chiaroscuro_animation": true
+      }
+    },
+    "P16": {
+      "score": 100.0,
+      "checks": {
+        "js_valid_esm_syntax": true,
+        "calls_post_api_cases": true,
+        "calls_interrogate_endpoint": true,
+        "calls_pin_endpoint": true,
+        "calls_accuse_endpoint": true,
+        "renders_all_4_tactics": true,
+        "renders_evidence_board_svg_strings": true,
+        "renders_director_dispatches": true,
+        "renders_confession_and_timeline_reveal": true,
+        "supports_keyboard_and_modal_accusation": true,
+        "responsive_mobile_css": true
+      },
+      "syntax_err": ""
+    },
+    "P17": {
+      "score": 100.0,
+      "checks": {
+        "html_lang_and_title": true,
+        "semantic_landmarks_header_main_nav": true,
+        "aria_live_regions_present": true,
+        "visible_keyboard_focus_ring": true,
+        "reduced_motion_respected": true,
+        "sr_only_labels_present": true,
+        "zero_real_country_setting_leaks": true
+      },
+      "country_leaks": []
+    },
+    "P18": {
+      "score": 60.0,
+      "model": "pro (Model A - Architecture Judge)",
+      "subscores": {
+        "multi_agent_architecture": 10,
+        "gemini_sdk_and_prompt_rigor": 20,
+        "cloud_run_and_stateless_scale": 5,
+        "google_skills_and_waf_alignment": 10,
+        "sprint_submission_and_docs": 15
+      },
+      "defects": [
+        {
+          "severity": "critical",
+          "file": "ground-truth/pyproject.toml",
+          "issue": "Missing 'google-cloud-firestore' dependency. This causes the dynamic import in store.py to fail, silently falling back to MemoryCaseStore and breaking stateless Cloud Run scaling.",
+          "required_fix": "Add 'google-cloud-firestore' to the dependencies list."
+        },
+        {
+          "severity": "critical",
+          "file": "ground-truth/src/ground_truth/engine.py",
+          "issue": "Local asyncio.Lock is used for concurrency control, which fails across multiple Cloud Run instances and leads to lost Firestore updates. Additionally, the _locks dictionary grows unboundedly as stale case_ids are never cleared.",
+          "required_fix": "Use Firestore transactions or optimistic concurrency control instead of local locks, and implement memory cleanup for inactive games."
+        },
+        {
+          "severity": "high",
+          "file": "ground-truth/src/ground_truth/guardrails.py",
+          "issue": "Unbounded memory leak in SlidingWindowRateLimiter. The _buckets dictionary accumulates IP keys indefinitely without evicting empty deques or stale clients.",
+          "required_fix": "Prune empty deques and delete stale keys from the _buckets dictionary during rate limit checks or via a background task."
+        },
+        {
+          "severity": "medium",
+          "file": "ground-truth/scripts/deploy.ps1",
+          "issue": "The deployment script fails to explicitly set GT_STORE=firestore. Relying on the 'auto' fallback obscures configuration intent and masks the missing dependency error.",
+          "required_fix": "Explicitly add GT_STORE=firestore to the --set-env-vars flag in the gcloud run deploy command."
+        },
+        {
+          "severity": "low",
+          "file": "ground-truth/README.md",
+          "issue": "Contains a stale placeholder for the Live Demo URL ('_added after the first deploy on 27 November 2026._').",
+          "required_fix": "Update the README with the actual Cloud Run deployment URL."
+        }
+      ],
+      "verdict_summary": "The project demonstrates excellent Gemini SDK usage with strict Pydantic schemas, medium thinking, and prompt rigor. However, it fails critical multi-instance Cloud Run requirements due to a missing Firestore dependency in pyproject.toml, causing it to run statefully in-memory. Furthermore, local asyncio locks fail distributed concurrency, and two unbounded memory leaks exist in case locks and rate-limiter buckets, severely degrading production reliability."
+    },
+    "P19": {
+      "score": 0.0,
+      "status": "pending_ai_judge",
+      "expected_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\benchmarks\\judges\\round_1_model_b_flash.json"
+    },
+    "P20": {
+      "score": 0.0,
+      "status": "pending_ai_judge",
+      "expected_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\benchmarks\\judges\\round_1_model_c_inherit.json"
+    }
+  }
+}

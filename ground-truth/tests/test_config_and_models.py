@@ -101,6 +101,38 @@ def test_case_rejects_empty_required_strings_and_actors() -> None:
         TimelineEvent(minute=0, location="stairwell", actors=[], action="argues")
 
 
+def test_case_rejects_non_chronological_timeline_and_duplicate_evidence() -> None:
+    from ground_truth.models import EvidenceItem
+
+    with pytest.raises(ValidationError, match="chronological"):
+        Case(
+            title="T",
+            city="Port Ashford",
+            setting="Harbour",
+            victim="Mr Vale",
+            culprit_id="s0",
+            suspects=[make_suspect(f"s{i}") for i in range(3)],
+            timeline=[
+                TimelineEvent(minute=30, location="hall", actors=["s0"], action="flees"),
+                TimelineEvent(minute=10, location="hall", actors=["s0"], action="arrives"),
+            ],
+        )
+    with pytest.raises(ValidationError, match="evidence_id"):
+        Case(
+            title="T",
+            city="Port Ashford",
+            setting="Harbour",
+            victim="Mr Vale",
+            culprit_id="s0",
+            suspects=[make_suspect(f"s{i}") for i in range(3)],
+            timeline=[TimelineEvent(minute=0, location="hall", actors=["s0"], action="arrives")],
+            evidence=[
+                EvidenceItem(evidence_id="ev1", title="A", description="Desc A"),
+                EvidenceItem(evidence_id="ev1", title="B", description="Desc B"),
+            ],
+        )
+
+
 @pytest.mark.parametrize("value", [-1, 101])
 def test_meters_stay_within_bounds(value: int) -> None:
     with pytest.raises(ValidationError):

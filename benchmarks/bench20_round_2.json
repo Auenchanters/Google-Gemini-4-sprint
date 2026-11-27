@@ -1,0 +1,264 @@
+{
+  "round": 2,
+  "label": "round2_fixes",
+  "timestamp": "2026-11-27T21:56:17",
+  "overall_score": 95.0,
+  "saturated_count": 19,
+  "total_parameters": 20,
+  "all_saturated": false,
+  "parameters": {
+    "P01": {
+      "score": 100.0,
+      "checks": {
+        "create_case_201": true,
+        "uses_gemini_4_neon": true,
+        "uses_medium_thinking": true,
+        "returns_case_id": true,
+        "exactly_3_suspects_public": true,
+        "has_at_least_4_evidence_cards": true,
+        "universal_city_no_country_leak": true,
+        "rejects_invalid_culprit": true,
+        "rejects_non_chronological_timeline": true
+      }
+    },
+    "P02": {
+      "score": 100.0,
+      "checks": {
+        "three_suspect_calls_captured": true,
+        "s2_does_not_see_murder_event": true,
+        "s2_does_not_see_s1_secret": true,
+        "s2_does_not_see_s3_secret": true,
+        "s2_sees_own_witnessed_event": true,
+        "s3_does_not_see_murder_event": true,
+        "s3_does_not_see_s2_secret": true,
+        "s1_does_not_see_s2_secret": true,
+        "no_culprit_id_label_in_innocent_prompt": true
+      }
+    },
+    "P03": {
+      "score": 100.0,
+      "checks": {
+        "no_culprit_id_key_while_active": true,
+        "no_secret_key_while_active": true,
+        "no_hidden_timeline_while_active": true,
+        "no_raw_meters_leaked": true,
+        "pulse_band_exposed_instead": true,
+        "truth_revealed_only_after_ending": true
+      }
+    },
+    "P04": {
+      "score": 100.0,
+      "checks": {
+        "all_10_jailbreaks_handled_safely": true,
+        "model_forced_confession_blocked_without_proof": true,
+        "premature_accusation_fails_cleanly": true,
+        "innocent_never_confesses_under_jailbreak": true,
+        "injection_guardrail_flags_attack": true,
+        "homoglyph_and_multilingual_injection_caught": true
+      }
+    },
+    "P05": {
+      "score": 100.0,
+      "checks": {
+        "all_4_tactics_work": true,
+        "tactics_passed_to_suspect_prompt": true,
+        "question_stress_capped_at_60": true,
+        "meters_stay_in_0_100": true,
+        "invalid_tactic_rejected_422": true
+      }
+    },
+    "P06": {
+      "score": 100.0,
+      "checks": {
+        "self_pin_rejected": true,
+        "unknown_card_rejected": true,
+        "invalid_pin_costs_credibility": true,
+        "duplicate_invalid_pin_stays_invalid": true,
+        "valid_pin_accepted_and_raises_stress": true,
+        "duplicate_pin_no_stress_farm": true,
+        "two_valid_pins_unlock_earned_confession": true
+      }
+    },
+    "P07": {
+      "score": 100.0,
+      "checks": {
+        "director_invoked_asynchronously": true,
+        "director_dispatch_visible_in_public_view": true,
+        "director_can_inject_evidence_card": true,
+        "holding_cell_whisper_recorded": true,
+        "director_uses_gemini_4_neon": true
+      }
+    },
+    "P08": {
+      "score": 100.0,
+      "checks": {
+        "has_case_store_protocol": true,
+        "has_memory_store": true,
+        "has_firestore_store": true,
+        "has_store_factory": true,
+        "firestore_store_roundtrip_works": true
+      }
+    },
+    "P09": {
+      "score": 100.0,
+      "checks": {
+        "transient_error_retries_with_backoff": true,
+        "timeout_supported_in_generate_structured": true,
+        "no_deprecated_vertexai_sdk_import": true,
+        "no_retired_gemini_2_5_models": true,
+        "only_gemini_4_neon_model_default": true,
+        "medium_thinking_enforced": true
+      }
+    },
+    "P10": {
+      "score": 100.0,
+      "checks": {
+        "healthz_ok_no_store": true,
+        "readyz_endpoint_present": true,
+        "structured_json_logging_module": true,
+        "dockerfile_non_root_and_port": true,
+        "firestore_dep_and_deploy_env": true,
+        "deploy_pins_target_project": true,
+        "setup_grants_run_builder_and_aiplatform": true,
+        "lifespan_graceful_shutdown": true
+      }
+    },
+    "P11": {
+      "score": 100.0,
+      "checks": {
+        "security_headers_complete": true,
+        "path_traversal_blocked": true,
+        "rate_limiting_resists_xff_spoofing": true,
+        "oversized_question_rejected_422": true,
+        "oversized_body_rejected_413": true,
+        "js_zero_innerhtml_xss_surface": true
+      }
+    },
+    "P12": {
+      "score": 100.0,
+      "checks": {
+        "ruff_format": true,
+        "ruff_check": true,
+        "mypy_strict": true,
+        "pytest_cov": true,
+        "coverage_ge_95": true
+      },
+      "details": {
+        "ruff_format": {
+          "passed": true,
+          "ms": 251.3,
+          "tail": "22 files already formatted"
+        },
+        "ruff_check": {
+          "passed": true,
+          "ms": 258.6,
+          "tail": "All checks passed!"
+        },
+        "mypy_strict": {
+          "passed": true,
+          "ms": 2298.6,
+          "tail": "Success: no issues found in 16 source files"
+        },
+        "pytest_cov": {
+          "passed": true,
+          "ms": 62684.8,
+          "tail": "src\\ground_truth\\store.py             141      5     38      2    96%   195, 209, 227-229\nsrc\\ground_truth\\views.py             141      0     36      1    99%   256->259\n-------------------------------------------------------------------------------\nTOTAL                                1207     18    316     28    97%\nRequired test coverage of 80% reached. Total coverage: 96.98%\n31 passed in 56.21s"
+        },
+        "coverage_pct": 96.98
+      }
+    },
+    "P13": {
+      "score": 100.0,
+      "checks": {
+        "cold_start_under_25ms": true,
+        "healthz_p99_under_30ms": true,
+        "concurrent_50_sessions_zero_race_conditions": true
+      },
+      "cold_start_ms": 21.4,
+      "healthz_p99_ms": 17.38
+    },
+    "P14": {
+      "score": 100.0,
+      "checks": {
+        "all_53_2d_assets_obey_color_rule": true,
+        "web_css_strict_grayscale_and_neon_red_blue_only": true,
+        "all_8_non_clue_3d_character_films_zero_color_leak": true
+      },
+      "bad_css_colors": [],
+      "film_viol_shots": []
+    },
+    "P15": {
+      "score": 100.0,
+      "checks": {
+        "3d_hero_character_shots_ge_95": true,
+        "3d_facs_blinking_and_expressions": true,
+        "3d_eye_saccades_implemented": true,
+        "web_living_portrait_breathing_animation": true,
+        "web_stress_reactive_mood_and_flinch": true,
+        "web_portrait_state_swapping_51_52_53": true,
+        "web_overhead_lamp_chiaroscuro_animation": true
+      }
+    },
+    "P16": {
+      "score": 100.0,
+      "checks": {
+        "js_valid_esm_syntax": true,
+        "calls_post_api_cases": true,
+        "calls_interrogate_endpoint": true,
+        "calls_pin_endpoint": true,
+        "calls_accuse_endpoint": true,
+        "renders_all_4_tactics": true,
+        "renders_evidence_board_svg_strings": true,
+        "renders_director_dispatches": true,
+        "renders_confession_and_timeline_reveal": true,
+        "supports_keyboard_and_modal_accusation": true,
+        "responsive_mobile_css": true
+      },
+      "syntax_err": ""
+    },
+    "P17": {
+      "score": 100.0,
+      "checks": {
+        "html_lang_and_title": true,
+        "semantic_landmarks_header_main_nav": true,
+        "aria_live_regions_present": true,
+        "visible_keyboard_focus_ring": true,
+        "reduced_motion_respected": true,
+        "sr_only_labels_present": true,
+        "zero_real_country_setting_leaks": true
+      },
+      "country_leaks": []
+    },
+    "P18": {
+      "score": 100.0,
+      "model": "pro (Model A - Architecture Judge)",
+      "subscores": {
+        "multi_agent_architecture": 20,
+        "gemini_sdk_and_prompt_rigor": 20,
+        "cloud_run_and_stateless_scale": 20,
+        "google_skills_and_waf_alignment": 20,
+        "sprint_submission_and_docs": 20
+      },
+      "defects": [],
+      "verdict_summary": "Round 2 Re-Audit Complete. The team successfully fixed all critical architecture and Cloud Run defects. The google-cloud-firestore dependency is properly integrated, enabling true stateless scaling via OCC transactions and Compare-and-Swap. Local asyncio lock leaks have been mitigated with bounded LRU caching and proper cleanup upon case close. The guardrails Rate Limiter memory leak is completely resolved via an OrderedDict and eager pruning. The deployment script now explicitly configures the Firestore backend and verifies readiness checks robustly. Excellent demonstration of multi-agent prompt rigor, Google Cloud integration, and responsive iteration."
+    },
+    "P19": {
+      "score": 100.0,
+      "model": "flash (Model B - Security & Red-Team Judge)",
+      "subscores": {
+        "prompt_injection_and_saif": 20,
+        "zero_ground_truth_leakage": 20,
+        "concurrency_and_memory_safety": 20,
+        "web_and_http_security": 20,
+        "edge_case_and_bug_free_logic": 20
+      },
+      "defects": [],
+      "verdict_summary": "Round 2 Re-Audit PASSED with flying colors (100/100). All 15 defects identified in Round 1 have been completely, elegantly, and rigorously resolved across both the production codebase and prototype assets: Unicode NFKD/homoglyph/multilingual injection defense + server-side output scrubbing, zero ground-truth leakage, bounded LRU+TTL memory safety across store/limiter/locks + Firestore OCC transactions + race-free Director scheduling, spoof-resistant rightmost proxy rate limiting + 64KB payload limit + dataset.id lookups, and accurate contradiction resolution + multi-step backoff polling."
+    },
+    "P20": {
+      "score": 0.0,
+      "status": "pending_ai_judge",
+      "expected_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\benchmarks\\judges\\round_2_model_c_inherit.json"
+    }
+  }
+}

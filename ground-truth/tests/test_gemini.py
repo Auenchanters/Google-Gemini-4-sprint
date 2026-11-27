@@ -58,3 +58,55 @@ def test_make_client_uses_vertex_without_key(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert make_client(None).vertexai
+
+
+def test_retries_transient_error_and_timeout_raises_gemini_error() -> None:
+    class FlakyModels:
+        def __init__(self, fail_times: int, *, slow: bool = False) -> None:
+            self.fail_times = fail_times
+            self.slow = slow
+            self.calls = 0
+
+        async def generate_content(
+            self, *, model: str, contents: str, config: types.GenerateContentConfig
+        ) -> types.GenerateContentResponse:
+            self.calls += 1
+            if self.slow:
+                await asyncio.sleep(0.05)
+            if self.calls <= self.fail_times:
+                raise RuntimeError("transient 503")
+            part = types.Part(text='{"stress": 45, "trust": 30, "fear": 20}')
+            return types.GenerateContentResponse(
+                candidates=[types.Candidate(content=types.Content(role="model", parts=[part]))]
+            )
+
+    flaky = FlakyModels(fail_times=1)
+    res = asyncio.run(
+        generate_structured(flaky, model="m", prompt="p", schema=Meters, base_delay=0.001)
+    )
+    assert res.stress == 45
+    assert flaky.calls == 2
+
+    with pytest.raises(GeminiError, match="failed after"):
+        asyncio.run(
+            generate_structured(
+                FlakyModels(fail_times=5),
+                model="m",
+                prompt="p",
+                schema=Meters,
+                max_retries=1,
+                base_delay=0.001,
+            )
+        )
+
+    with pytest.raises(GeminiError, match="failed after"):
+        asyncio.run(
+            generate_structured(
+                FlakyModels(fail_times=0, slow=True),
+                model="m",
+                prompt="p",
+                schema=Meters,
+                timeout_s=0.005,
+                max_retries=0,
+            )
+        )

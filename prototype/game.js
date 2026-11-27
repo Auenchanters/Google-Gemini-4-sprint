@@ -298,19 +298,27 @@ function cardEl(id) {
   return b;
 }
 
+function findCardNode(board, id) {
+  for (const node of board.querySelectorAll('.card')) {
+    if (node.dataset.id === id) return node;
+  }
+  return null;
+}
+
 function renderBoard(focusId) {
   const board = $('#board-cards');
   board.querySelectorAll('.card').forEach((n) => n.remove());
   board.append(...state.heard.map(cardEl));
   $('#pin-btn').disabled = state.selected.length !== 2;
-  if (focusId) board.querySelector(`[data-id="${focusId}"]`)?.focus();
+  if (focusId) findCardNode(board, focusId)?.focus();
   drawStrings();
   requestAnimationFrame(drawStrings);
 }
 
 function drawStrings() {
-  const svg = $('#strings'), box = $('#board-cards').getBoundingClientRect();
-  const centre = (id) => { const r = $(`#board-cards [data-id="${id}"]`)?.getBoundingClientRect(); return r && [r.left - box.left + r.width / 2, r.top - box.top]; };
+  const board = $('#board-cards');
+  const svg = $('#strings'), box = board.getBoundingClientRect();
+  const centre = (id) => { const r = findCardNode(board, id)?.getBoundingClientRect(); return r && [r.left - box.left + r.width / 2, r.top - box.top]; };
   svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
   svg.replaceChildren(...state.proven.flatMap(({ a, b }) => {
     const p = centre(a), q = centre(b);

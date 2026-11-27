@@ -1,10 +1,12 @@
 # Ground Truth
 
-A noir interrogation game set in a rain-soaked, timeless city. The suspects are Gemini agents, and they can lie, because they know what really happened.
+A noir interrogation game set in a rain-soaked, timeless fictional city. The suspects are Gemini agents, and they can lie, because they know what really happened.
 
-## Live Demo
+## Deployment (Google Cloud Run)
 
-Cloud Run URL: _added after the first deploy on 27 November 2026._
+- **Target GCP Project:** `geminisprints26blr-3895` (`Gemini 4 Sprints BLR-3895`, region `asia-south1`)
+- **Cloud Run Service:** `ground-truth` (Vertex AI `gemini-4-neon` at `location=global`, `GT_STORE=firestore`, `GT_TRUST_PROXY_HEADERS=true`)
+- **One-Command Setup & Deploy:** run `./scripts/setup_gcp.ps1` once after authenticating with the sprint account, then `./scripts/deploy.ps1` (auto-verifies `/healthz` and `/readyz` with `FirestoreCaseStore`).
 
 ## Problem Statement Alignment
 
@@ -12,47 +14,48 @@ Gemini 4 Sprints, **Gaming** theme: generative NPC dialogue, procedural world-bu
 
 | # | Requirement | How Ground Truth meets it | Status |
 |---|---|---|---|
-| R1 | Generative NPC dialogue | Three suspect agents answer free-form questions in character, driven by their slice of the case and their stress, trust and fear meters | Planned |
-| R2 | Procedural world-building | The Case Architect generates a new crime night each game: setting, victim, suspects, minute-by-minute timeline | Planned |
-| R3 | Adaptive gameplay | The Director agent watches progress and adds a witness when you are stuck, or breaks an alibi when you are coasting | Planned |
-| R4 | Real Gemini API calls | Every case, reply, check and Director move is a live Gemini call with a validated JSON schema | Scaffolded (`gemini.py`) |
-| R5 | Deployed on Cloud Run | One container, built from this repo with Cloud Build | Scaffolded (`Dockerfile`, `scripts/deploy.ps1`) |
+| R1 | Generative NPC dialogue | Three strictly isolated suspect agents answer free-form questions in character, driven only by their witnessed slice of the hidden timeline, private secret, holding-cell whispers, tactic, and stress/trust/fear meters | Implemented (`agents.py`, `engine.py`, `web/app.js`) |
+| R2 | Procedural world-building | The Case Architect generates a new universal noir crime night each game: fictional rain-soaked city, victim, 3 archetype-matched suspects with distinct voices and secrets, chronological minute-by-minute timeline, and forensic evidence | Implemented (`agents.py`, `models.py`, `views.py`) |
+| R3 | Adaptive gameplay | The asynchronous background Director agent observes the active room, holding-cell suspects, and transcript, injecting pinnable forensic clues, witness tips, alibi cracks, and holding-cell rumors without blocking player turns | Implemented (`agents.py`, `engine.py`) |
+| R4 | Real Gemini API calls | Every case, suspect reply, contradiction check, Director action, and earned confession uses `generate_structured()` on `gemini-4-neon` (medium thinking) with strict Pydantic schemas, timeout, and exponential backoff retry | Implemented (`gemini.py`, `agents.py`) |
+| R5 | Deployed on Cloud Run | Non-root Python 3.13 container, `google-cloud-firestore` optimistic-concurrency persistence (`GT_STORE=firestore`), structured Cloud Logging, `/healthz` + `/readyz`, SAIF input/output guardrails, and Cloud Run deploy scripts for `geminisprints26blr-3895` | Ready (`Dockerfile`, `scripts/setup_gcp.ps1`, `scripts/deploy.ps1`) |
 
 ## Features
 
-- **Hidden timeline.** One source of truth per case. Suspects only see their own part.
-- **Secrets.** Every suspect hides something, so innocent people lie too.
-- **Interrogation tactics.** Good cop, bad cop, bluff, silence.
-- **Evidence board.** Pin two statements as a contradiction. The Checker verifies the claim against the timeline.
-- **Earned confessions.** A suspect breaks only when verified contradictions push stress past a threshold.
+- **Hidden timeline.** One source of truth per case. Suspects only receive events they participated in or witnessed.
+- **Secrets.** Every suspect hides an unrelated secret, so innocent suspects lie too.
+- **Interrogation tactics.** Good cop, bad cop, bluff, silence — each with deterministic meter dynamics and acting cues.
+- **Evidence board.** Pin two cards as a contradiction. The Contradiction Checker verifies the claim against the hidden timeline and stamps proven lies in neon red.
+- **Earned confessions.** Questioning alone caps stress at 60 until lies are proven; two verified contradictions unlock the breaking point and an earned confession.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Browser -->|questions, pins| API[FastAPI on Cloud Run]
-    API --> Architect[Case Architect]
-    API --> Suspects[Suspect agents x3]
-    API --> Checker[Contradiction Checker]
-    API --> Director[Director<br/>runs in background]
-    Architect --> Store[(Case state)]
-    Suspects --> Store
-    Checker --> Store
-    Director --> Store
+    Browser -->|questions, pins, accuse| API[FastAPI on Cloud Run]
+    API --> Guard[SAIF Guardrails<br/>rate limit, injection, leak scrub]
+    Guard --> Engine[Deterministic GameEngine<br/>OCC versioned locks]
+    Engine --> Architect[Case Architect]
+    Engine --> Suspects[Suspect agents x3<br/>strictly isolated]
+    Engine --> Checker[Contradiction Checker]
+    Engine --> Director[Adaptive Director<br/>async background]
+    Engine --> Store[(Firestore OCC /<br/>Bounded Memory Store)]
 ```
 
 ## Google Cloud Integration
 
 | Service | Purpose | Where |
 |---|---|---|
-| Gemini API (Google Gen AI SDK, `gemini-4-neon`) | Case generation, suspect dialogue, contradiction checks | `src/ground_truth/gemini.py` |
-| Cloud Run | Hosts the API and the game client | `Dockerfile`, `scripts/deploy.ps1` |
-| Cloud Build | Builds the container from source on deploy | `scripts/deploy.ps1` |
-| Vertex AI | Serves Gemini (`gemini-4-neon`, medium thinking) to Cloud Run with service-account auth, no API key | `src/ground_truth/gemini.py`, `scripts/deploy.ps1` |
+| Gemini API (Google Gen AI SDK, `gemini-4-neon`) | Case generation, suspect dialogue, contradiction checks, Director, confession | `src/ground_truth/gemini.py`, `src/ground_truth/agents.py` |
+| Cloud Run | Hosts the stateless FastAPI service and web client | `Dockerfile`, `scripts/deploy.ps1` |
+| Cloud Firestore | Multi-instance session persistence with optimistic concurrency transactions | `src/ground_truth/store.py`, `scripts/setup_gcp.ps1` |
+| Cloud Build | Builds the non-root container from source on deploy | `scripts/deploy.ps1` |
+| Vertex AI | Serves Gemini (`gemini-4-neon`, medium thinking) with service-account auth, no API key | `src/ground_truth/gemini.py`, `scripts/deploy.ps1` |
+| Cloud Logging | Single-line structured JSON golden-signal logs | `src/ground_truth/observability.py` |
 
 ## Tech Stack
 
-Python 3.13, FastAPI, Pydantic, Google Gen AI SDK, plain HTML/CSS/JS client, uv, Ruff, mypy (strict), pytest.
+Python 3.13, FastAPI, Pydantic, Google Gen AI SDK (`google-genai`), Google Cloud Firestore (`google-cloud-firestore`), plain HTML/CSS/JS client (zero build step, zero `innerHTML`), uv, Ruff, mypy (`--strict`), pytest (`>=95%` line+branch coverage).
 
 ## Getting Started
 
@@ -71,26 +74,25 @@ Open http://localhost:8080. Initialize the GCP project once with `./scripts/setu
 uv run ruff format --check; uv run ruff check; uv run mypy; uv run pytest
 ```
 
-pytest enforces at least 80% line coverage (`pyproject.toml`). CI runs all four checks on every push (`.github/workflows/ci.yml`). Gemini calls are tested against a fake client, so tests need no key or network.
+CI runs formatting, strict linting, strict typing, and branch-covered pytest on every push (`.github/workflows/ci.yml`). Gemini calls are tested against deterministic fake clients, so tests need no API key or network.
 
 ## Security
 
-- No API key in production: Cloud Run calls Gemini on Vertex AI as its service account, with only the `Vertex AI User` role. Nothing secret is stored in the repo or the service.
-- Every Gemini response is validated against a Pydantic schema before use.
-- Security headers on every response, including a same-origin Content Security Policy.
-- The container runs as a non-root user.
+- No API key in production: Cloud Run calls Gemini on Vertex AI as its service account (`roles/aiplatform.user`).
+- Every Gemini response is validated against a Pydantic schema before use and scrubbed by post-generation ground-truth leak guardrails.
+- Fail-closed SAIF defenses: Unicode-normalized prompt injection detection, spoof-resistant proxy-aware rate limiting with bounded LRU buckets, 64KB request body limit, security headers with strict CSP, and non-root container execution.
 
 See [SECURITY.md](SECURITY.md).
 
 ## Performance
 
-- Every agent uses one model, `gemini-4-neon`, at medium thinking: deep enough for consistent lies, faster than high thinking.
-- The Director and Checker run in the background so the player does not wait on them.
+- One model (`gemini-4-neon`, medium thinking) across every agent with timeout and exponential backoff retry.
+- The Adaptive Director runs asynchronously in the background so interrogation turns stay responsive.
 
 ## Accessibility
 
-- Semantic landmarks, a status region announced to screen readers, and visible keyboard focus.
-- Grayscale palette with text contrast above 4.5:1.
+- Semantic landmarks, dedicated polite screen-reader announcer, visible `:focus-visible` outlines, and `prefers-reduced-motion` support.
+- Strict grayscale noir palette (text contrast above 4.5:1) with neon red/blue reserved exclusively for forensic clues and proven lies.
 
 ## Team
 

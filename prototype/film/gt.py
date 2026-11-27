@@ -289,7 +289,8 @@ def model(asset, loc=(0, 0, 0), rot=(0, 0, 0), scale=1.0, grey=True, ground=True
         bpy.context.scene.collection.objects.link(o)
         if o.parent is None:
             o.parent = root
-        if o.type == "CURVE":  # loose wires (lamp cords) stay behind at the asset origin: drop them
+        if o.type == "CURVE" or o.name.startswith(("wdg_", "hlp_")) or "wire" in o.name.lower():
+            # Hide loose lamp cords and Poly Haven rig widget meshes so grounding rests on actual geometry.
             o.hide_render = True
     root.location, root.rotation_euler, root.scale = loc, rot, (scale,) * 3
     if grey:
@@ -517,7 +518,7 @@ def rain(area_center, area_size, height=14, count=9000, frames=200, drop_len=0.1
     widths vary per drop. Splashes are tiny glossy crowns, not dots."""
     cx, cy, cz = area_center
     sx, sy = area_size
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0013, depth=drop_len, location=(0, 0, -200),
+    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.00068, depth=drop_len, location=(0, 0, -200),
                                         rotation=(0, math.radians(-4), 0))
     drop = bpy.context.object
     drop.name = "RainDrop"
@@ -530,8 +531,8 @@ def rain(area_center, area_size, height=14, count=9000, frames=200, drop_len=0.1
     nt = m.node_tree
     nt.nodes.remove(nt.nodes["Principled BSDF"])
     tr, tl, gl = (nt.nodes.new(t) for t in ("ShaderNodeBsdfTransparent", "ShaderNodeBsdfTranslucent", "ShaderNodeBsdfGlossy"))
-    tl.inputs["Color"].default_value = (0.7, 0.72, 0.75, 1)
-    gl.inputs["Color"].default_value = (0.4, 0.4, 0.42, 1)
+    tl.inputs["Color"].default_value = (0.42, 0.44, 0.46, 1)
+    gl.inputs["Color"].default_value = (0.26, 0.26, 0.28, 1)
     gl.inputs["Roughness"].default_value = 0.05
     a1, a2 = nt.nodes.new("ShaderNodeAddShader"), nt.nodes.new("ShaderNodeAddShader")
     nt.links.new(tl.outputs[0], a1.inputs[0])

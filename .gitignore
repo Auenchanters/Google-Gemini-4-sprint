@@ -17,6 +17,12 @@ dist/
 !.env.example
 .claude/
 
+# Studio in a Folder: paid, licence forbids any public upload. Never commit.
+studio/
+.agent/
+.agents/
+ANTIGRAVITY_*.md
+
 # Large regenerable external downloads & intermediate render caches
 resources/downloads/
 resources/skills/

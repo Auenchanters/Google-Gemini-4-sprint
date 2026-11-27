@@ -1,0 +1,171 @@
+{
+  "round": 0,
+  "label": "baseline",
+  "timestamp": "2026-11-27T15:51:25",
+  "overall_score": 15.5,
+  "saturated_count": 2,
+  "total_parameters": 20,
+  "all_saturated": false,
+  "parameters": {
+    "P01": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P02": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P03": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P04": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P05": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P06": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P07": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P08": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P09": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P10": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P11": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P12": {
+      "score": 100.0,
+      "checks": {
+        "ruff_format": true,
+        "ruff_check": true,
+        "mypy_strict": true,
+        "pytest_cov": true,
+        "coverage_ge_95": true
+      },
+      "details": {
+        "ruff_format": {
+          "passed": true,
+          "ms": 151.6,
+          "tail": "14 files already formatted"
+        },
+        "ruff_check": {
+          "passed": true,
+          "ms": 151.5,
+          "tail": "All checks passed!"
+        },
+        "mypy_strict": {
+          "passed": true,
+          "ms": 1574.4,
+          "tail": "Success: no issues found in 8 source files"
+        },
+        "pytest_cov": {
+          "passed": true,
+          "ms": 4765.4,
+          "tail": "src\\ground_truth\\main.py          22      0      0      0   100%\nsrc\\ground_truth\\models.py        39      0      4      0   100%\n--------------------------------------------------------------------------\nTOTAL                             90      0      6      0   100%\nRequired test coverage of 80% reached. Total coverage: 100.00%\n18 passed in 2.81s"
+        },
+        "coverage_pct": 100.0
+      }
+    },
+    "P13": {
+      "score": 0.0,
+      "checks": {},
+      "error": "Missing production modules: ['agents', 'engine', 'store', 'views', 'guardrails', 'observability']"
+    },
+    "P14": {
+      "score": 100.0,
+      "checks": {
+        "all_53_2d_assets_obey_color_rule": true,
+        "web_css_strict_grayscale_and_neon_red_blue_only": true,
+        "all_8_non_clue_3d_character_films_zero_color_leak": true
+      },
+      "bad_css_colors": [],
+      "film_viol_shots": []
+    },
+    "P15": {
+      "score": 42.9,
+      "checks": {
+        "3d_hero_character_shots_ge_95": true,
+        "3d_facs_blinking_and_expressions": true,
+        "3d_eye_saccades_implemented": true,
+        "web_living_portrait_breathing_animation": false,
+        "web_stress_reactive_mood_and_flinch": false,
+        "web_portrait_state_swapping_51_52_53": false,
+        "web_overhead_lamp_chiaroscuro_animation": false
+      }
+    },
+    "P16": {
+      "score": 9.1,
+      "checks": {
+        "js_valid_esm_syntax": true,
+        "calls_post_api_cases": false,
+        "calls_interrogate_endpoint": false,
+        "calls_pin_endpoint": false,
+        "calls_accuse_endpoint": false,
+        "renders_all_4_tactics": false,
+        "renders_evidence_board_svg_strings": false,
+        "renders_director_dispatches": false,
+        "renders_confession_and_timeline_reveal": false,
+        "supports_keyboard_and_modal_accusation": false,
+        "responsive_mobile_css": false
+      },
+      "syntax_err": ""
+    },
+    "P17": {
+      "score": 57.1,
+      "checks": {
+        "html_lang_and_title": true,
+        "semantic_landmarks_header_main_nav": false,
+        "aria_live_regions_present": true,
+        "visible_keyboard_focus_ring": true,
+        "reduced_motion_respected": false,
+        "sr_only_labels_present": false,
+        "zero_real_country_setting_leaks": true
+      },
+      "country_leaks": []
+    },
+    "P18": {
+      "score": 0.0,
+      "status": "pending_ai_judge",
+      "expected_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\benchmarks\\judges\\round_0_model_a_pro.json"
+    },
+    "P19": {
+      "score": 0.0,
+      "status": "pending_ai_judge",
+      "expected_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\benchmarks\\judges\\round_0_model_b_flash.json"
+    },
+    "P20": {
+      "score": 0.0,
+      "status": "pending_ai_judge",
+      "expected_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\benchmarks\\judges\\round_0_model_c_inherit.json"
+    }
+  }
+}

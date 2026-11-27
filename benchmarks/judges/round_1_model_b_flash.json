@@ -1,0 +1,104 @@
+{
+  "model": "flash (Model B - Security & Red-Team Judge)",
+  "score": 57,
+  "subscores": {
+    "prompt_injection_and_saif": 11,
+    "zero_ground_truth_leakage": 13,
+    "concurrency_and_memory_safety": 10,
+    "web_and_http_security": 11,
+    "edge_case_and_bug_free_logic": 12
+  },
+  "defects": [
+    {
+      "severity": "critical",
+      "file": "ground-truth/src/ground_truth/main.py",
+      "issue": "Rate Limiter IP Spoofing via unvalidated X-Forwarded-For header in _client_key(). The server blindly trusts the client-provided header without validating whether the request originated from a trusted upstream reverse proxy.",
+      "required_fix": "Only trust X-Forwarded-For if configured for trusted proxy environments (and read the rightmost proxy-appended IP, never client-spoofable leftmost), relying on request.client.host by default."
+    },
+    {
+      "severity": "critical",
+      "file": "ground-truth/src/ground_truth/guardrails.py",
+      "issue": "Unbounded dictionary memory leak in SlidingWindowRateLimiter._buckets. Expired empty deques are never purged.",
+      "required_fix": "Delete keys from self._buckets when bucket is empty after timestamp pruning and enforce a bounded LRU maximum key capacity."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/engine.py",
+      "issue": "Unbounded memory leak in GameEngine._locks allocated before verifying case existence and never cleaned up.",
+      "required_fix": "Verify case_id exists prior to locking, clean up locks when cases close, and enforce bounded eviction."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/store.py",
+      "issue": "Unbounded memory growth in MemoryCaseStore._items with no maximum capacity or TTL expiration.",
+      "required_fix": "Implement a maximum size using OrderedDict with LRU eviction and TTL expiration."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/guardrails.py",
+      "issue": "Brittle regex-only prompt injection detection bypassable via Unicode homoglyphs, zero-width characters, multilingual prompts, or synonyms.",
+      "required_fix": "Normalize Unicode (NFKC/NFKD), strip zero-width/combining characters, expand multilingual/synonym patterns, and add post-generation output guardrails."
+    },
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/engine.py",
+      "issue": "Valid contradiction penalizes player if Contradiction Checker returns a suspect name or None in verdict.liar_suspect_id.",
+      "required_fix": "Normalize liar_suspect_id against suspect names and pinned statement card suspect_id before rejecting."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/engine.py",
+      "issue": "Race condition in _schedule_director allowing duplicate concurrent Director tasks before last_director_turn updates.",
+      "required_fix": "Update last_director_turn immediately on schedule and track active Director tasks per case_id."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "CSS selector injection and unhandled DOMException in board.querySelector(`[data-id=\"${id}\"]`) (also in prototype/game.js).",
+      "required_fix": "Look up board cards via safe dataset equality matching instead of interpolated CSS selectors."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/engine.py",
+      "issue": "_resolve_liar_card can misattribute proven lies to immutable physical evidence cards.",
+      "required_fix": "Only allow kind == 'statement' cards to be marked proven_lie=True."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/engine.py",
+      "issue": "Duplicate pin of a previously invalid pair erroneously returns valid=True.",
+      "required_fix": "Store previously tested pair outcomes and return the actual stored valid flag on duplicate attempts."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Single-shot 1500ms timeout in scheduleDispatchPoll fails to catch 2-5s background Director dispatches.",
+      "required_fix": "Implement multi-step backoff polling until new dispatches arrive or case ends."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/agents.py",
+      "issue": "Unfiltered LLM completions from Director and Contradiction Checker could leak ground truth before game over.",
+      "required_fix": "Add server-side programmatic verification/redaction preventing secrets, culprit labels, or unrevealed murder timeline leaks in active PublicCaseView."
+    },
+    {
+      "severity": "low",
+      "file": "ground-truth/src/ground_truth/main.py",
+      "issue": "No maximum request body size limit configured on FastAPI.",
+      "required_fix": "Add middleware rejecting request bodies exceeding 64KB with HTTP 413."
+    },
+    {
+      "severity": "low",
+      "file": "prototype/cutscenes/cutscene.js",
+      "issue": "Audio elements not fully released in finish() and lack onerror handlers.",
+      "required_fix": "Add onerror handlers and clear src during finish()."
+    },
+    {
+      "severity": "low",
+      "file": "ground-truth/src/ground_truth/gemini.py",
+      "issue": "PEP 695 syntax requires Python >= 3.13 (runtime must strictly enforce Python >= 3.13).",
+      "required_fix": "Ensure pyproject.toml and Dockerfile strictly enforce Python >= 3.13 (already pinned to 3.13-slim)."
+    }
+  ],
+  "summary": "Adversarial security audit revealed critical IP spoofing rate-limit bypass, unbounded memory leaks in rate limiter/locks/memory store, bypassable prompt injection regexes, missing output leak scrubbing, duplicate Director race conditions, CSS selector injection, and contradiction resolution edge cases."
+}
