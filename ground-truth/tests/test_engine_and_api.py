@@ -520,6 +520,8 @@ def test_http_errors_rate_limit_xff_defense_body_limit_and_scrubbing() -> None:
         assert r_429.status_code == 429
         for k, v in SECURITY_HEADERS.items():
             assert r_429.headers[k] == v
+        # GET refreshes are not rate limited: only POSTs spend Gemini time.
+        assert c_lim.get("/api/cases/no-such-case").status_code == 404
 
     # Trusted proxy mode reads RIGHTMOST hop (GFE-appended true IP), ignoring spoofed leftmost IPs.
     with make_client(ScriptedModels(), rate_limit=1, trust_proxy_headers=True) as c_proxy:

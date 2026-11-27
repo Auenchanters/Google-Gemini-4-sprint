@@ -79,11 +79,16 @@ TACTIC_GUIDANCE: dict[Tactic, str] = {
 
 
 def suspect_visible_timeline(case: Case, suspect_id: str) -> list[TimelineEvent]:
-    """Return ONLY timeline events the suspect took part in or witnessed (strict isolation)."""
+    """Return ONLY timeline events the suspect took part in or witnessed (strict isolation).
+
+    Matches the suspect's id or, if Gemini wrote names instead, their name (any case), so a
+    suspect is never told they saw nothing just because of how the timeline named them.
+    """
+    keys = {suspect_id.casefold(), _get_suspect(case, suspect_id).name.casefold()}
     return [
         event
         for event in case.timeline
-        if suspect_id in event.actors or suspect_id in event.witnessed_by
+        if keys & {person.casefold() for person in (*event.actors, *event.witnessed_by)}
     ]
 
 

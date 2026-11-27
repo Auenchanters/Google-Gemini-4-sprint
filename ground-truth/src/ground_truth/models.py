@@ -51,7 +51,9 @@ class TimelineEvent(BaseModel):
     minute: int = Field(ge=0, description="Minutes after the timeline starts (chronological).")
     location: str = Field(min_length=1, description="Where it happened.")
     actors: list[str] = Field(
-        min_length=1, description="Suspect ids or names of people taking part."
+        min_length=1,
+        description="People taking part: suspect ids (s1, s2, s3) for suspects; "
+        "a plain name only for anyone else, such as the victim.",
     )
     action: str = Field(min_length=1, description="What happened, in one sentence.")
     witnessed_by: list[str] = Field(default_factory=list, description="Suspect ids who saw it.")

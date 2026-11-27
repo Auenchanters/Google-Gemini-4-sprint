@@ -93,10 +93,14 @@ def test_guardrails_homoglyphs_leak_scrubbing_and_bounded_limiter() -> None:
 
     assert contains_country_leak("Set in Mumbai, India with FBI") == ["FBI", "India", "Mumbai"]
     assert contains_country_leak("Set in Port Veyra") == []
+    everyday = "Fine china, French doors, a yen for jazz, two queens, "
+    everyday += "English breakfast, a German shepherd."
+    assert contains_country_leak(everyday) == []
+    assert sanitize_country_leaks(everyday) == everyday
     assert "Mumbai" not in sanitize_country_leaks("He flew from Mumbai.")
     assert "bills" in sanitize_country_leaks("Paid 500 dollars in cash.")
     assert "the bureau" in sanitize_country_leaks("Called the FBI immediately.")
-    assert "foreign" in sanitize_country_leaks("A French witness saw nothing.")
+    assert "foreign" in sanitize_country_leaks("An Italian witness saw nothing.")
     assert sanitize_country_leaks("") == ""
     assert sanitize_player_input("  hello\x00\u200b   world \n ") == "hello world"
 
@@ -317,6 +321,17 @@ def test_agent_universal_city_retry_and_isolation() -> None:
     s2_events = agents.suspect_visible_timeline(case, "s2")
     assert [e.minute for e in s2_events] == [20]
     assert agents.suspect_visible_timeline(case, "s3") == []
+    # Gemini sometimes writes names instead of ids; the suspect must still see those events.
+    by_name = TimelineEvent(
+        minute=40,
+        location="stairs",
+        actors=["Vera Lune"],
+        witnessed_by=["ada stroud"],
+        action="climbs",
+    )
+    named = case.model_copy(update={"timeline": [*case.timeline, by_name]})
+    assert [e.minute for e in agents.suspect_visible_timeline(named, "s2")] == [20, 40]
+    assert [e.minute for e in agents.suspect_visible_timeline(named, "s3")] == [40]
     with pytest.raises(KeyError):
         agents._get_suspect(case, "unknown")
 

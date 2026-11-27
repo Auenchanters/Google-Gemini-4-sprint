@@ -4,7 +4,7 @@ import asyncio
 from typing import Protocol
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
 THINKING_LEVEL = types.ThinkingLevel.MEDIUM  # every call thinks at medium depth
@@ -47,7 +47,12 @@ async def generate_structured[T: BaseModel](
     max_retries: int = 2,
     base_delay: float = 0.4,
 ) -> T:
-    """Ask Gemini for JSON matching `schema`, retrying transient failures with backoff."""
+    """Ask Gemini for JSON matching `schema`, retrying transient failures with backoff.
+
+    `timeout_s` is the budget for the whole call, retries included, so a request can never
+    outlive Cloud Run's 300 s limit. Errors that cannot succeed on retry (4xx except 429:
+    bad request, permission, billing) fail at once.
+    """
     config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=schema,
@@ -55,27 +60,31 @@ async def generate_structured[T: BaseModel](
         thinking_config=types.ThinkingConfig(thinking_level=THINKING_LEVEL),
     )
     last_exc: Exception | None = None
-    for attempt in range(max_retries + 1):
-        try:
-            response = await asyncio.wait_for(
-                models.generate_content(model=model, contents=prompt, config=config),
-                timeout=timeout_s,
-            )
-            if not response.text:
-                raise GeminiError(f"{model} returned an empty response")
-            try:
-                return schema.model_validate_json(response.text)
-            except ValidationError as exc:
-                raise GeminiError(
-                    f"{model} returned JSON that does not match {schema.__name__}"
-                ) from exc
-        except GeminiError:
-            raise
-        except TimeoutError as exc:
-            last_exc = exc
-        except Exception as exc:
-            last_exc = exc
-        if attempt < max_retries:
-            await asyncio.sleep(base_delay * (2**attempt))
+    try:
+        async with asyncio.timeout(timeout_s):
+            for attempt in range(max_retries + 1):
+                try:
+                    response = await models.generate_content(
+                        model=model, contents=prompt, config=config
+                    )
+                except errors.APIError as exc:
+                    if exc.code != 429 and exc.code < 500:
+                        raise GeminiError(f"{model} rejected the request: {exc}") from exc
+                    last_exc = exc
+                except Exception as exc:  # network blips: worth another try
+                    last_exc = exc
+                else:
+                    if not response.text:
+                        raise GeminiError(f"{model} returned an empty response")
+                    try:
+                        return schema.model_validate_json(response.text)
+                    except ValidationError as exc:
+                        raise GeminiError(
+                            f"{model} returned JSON that does not match {schema.__name__}"
+                        ) from exc
+                if attempt < max_retries:
+                    await asyncio.sleep(base_delay * (2**attempt))
+    except TimeoutError as exc:
+        raise GeminiError(f"{model} timed out after {timeout_s:g} s") from exc
 
     raise GeminiError(f"{model} failed after {max_retries + 1} attempts: {last_exc}") from last_exc

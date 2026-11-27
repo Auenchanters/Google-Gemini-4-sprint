@@ -79,12 +79,13 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
 _COUNTRY_LEAK_RE = re.compile(
     r"\b("
     r"india|indian|mumbai|bengaluru|bangalore|delhi|kolkata|chennai|hyderabad|chawl|rupees?|"
-    r"london|england|english|britain|british|uk|scotland\s+yard|mi5|mi6|pounds?\s+sterling|"
-    r"usa|u\.s\.a\.|united\s+states|american|new\s+york|manhattan|brooklyn|bronx|queens|"
+    r"london|england|britain|british|uk|scotland\s+yard|mi5|mi6|pounds?\s+sterling|"
+    r"usa|u\.s\.a\.|united\s+states|american|new\s+york|manhattan|brooklyn|bronx|"
     r"los\s+angeles|hollywood|chicago|boston|seattle|miami|san\s+francisco|detroit|texas|"
     r"fbi|nypd|lapd|cia|dollars?|"
-    r"paris|france|french|berlin|germany|german|rome|italy|italian|madrid|spain|spanish|"
-    r"moscow|russia|russian|tokyo|japan|japanese|yen|beijing|shanghai|china|chinese|"
+    # Words with everyday meanings (fine china, French doors, a yen for, queens) are left out.
+    r"paris|france|berlin|germany|rome|italy|italian|madrid|spain|spanish|"
+    r"moscow|russia|russian|tokyo|japan|japanese|beijing|shanghai|chinese|"
     r"sydney|australia|toronto|canada|euros?|interpol"
     r")\b",
     re.IGNORECASE,
@@ -163,7 +164,7 @@ def contains_country_leak(text: str) -> list[str]:
 
 
 _CURRENCY_LEAK_RE = re.compile(
-    r"\b(rupees?|pounds?\s+sterling|dollars?|euros?|yen)\b",
+    r"\b(rupees?|pounds?\s+sterling|dollars?|euros?)\b",
     re.IGNORECASE,
 )
 _AGENCY_LEAK_RE = re.compile(
@@ -171,7 +172,7 @@ _AGENCY_LEAK_RE = re.compile(
     re.IGNORECASE,
 )
 _NATIONALITY_LEAK_RE = re.compile(
-    r"\b(indian|english|british|american|french|german|italian|spanish|russian|japanese|chinese)\b",
+    r"\b(indian|british|american|italian|spanish|russian|japanese|chinese)\b",
     re.IGNORECASE,
 )
 

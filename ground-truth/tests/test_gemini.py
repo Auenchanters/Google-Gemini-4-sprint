@@ -1,7 +1,7 @@
 import asyncio
 
 import pytest
-from google.genai import types
+from google.genai import errors, types
 
 from ground_truth.gemini import GeminiError, generate_structured, make_client
 from ground_truth.models import Meters
@@ -99,7 +99,7 @@ def test_retries_transient_error_and_timeout_raises_gemini_error() -> None:
             )
         )
 
-    with pytest.raises(GeminiError, match="failed after"):
+    with pytest.raises(GeminiError, match="timed out"):
         asyncio.run(
             generate_structured(
                 FlakyModels(fail_times=0, slow=True),
@@ -110,3 +110,33 @@ def test_retries_transient_error_and_timeout_raises_gemini_error() -> None:
                 max_retries=0,
             )
         )
+
+
+class ErrorModels:
+    """Always fails with a Gemini API error of the given HTTP code."""
+
+    def __init__(self, code: int) -> None:
+        self.code = code
+        self.calls = 0
+
+    async def generate_content(
+        self, *, model: str, contents: str, config: types.GenerateContentConfig
+    ) -> types.GenerateContentResponse:
+        self.calls += 1
+        raise errors.APIError(self.code, {"error": {"message": "nope", "status": "X"}})
+
+
+def test_permanent_error_fails_at_once_and_429_is_retried() -> None:
+    billing = ErrorModels(403)
+    with pytest.raises(GeminiError, match="rejected"):
+        asyncio.run(
+            generate_structured(billing, model="m", prompt="p", schema=Meters, base_delay=0.001)
+        )
+    assert billing.calls == 1
+
+    busy = ErrorModels(429)
+    with pytest.raises(GeminiError, match="failed after 3"):
+        asyncio.run(
+            generate_structured(busy, model="m", prompt="p", schema=Meters, base_delay=0.001)
+        )
+    assert busy.calls == 3

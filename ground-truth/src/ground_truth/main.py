@@ -152,8 +152,9 @@ def create_app(
                         status.HTTP_413_CONTENT_TOO_LARGE,
                         "Request payload exceeds maximum allowed size.",
                     )
+            # Only POSTs spend Gemini time; the client's GET refreshes must not eat the budget.
             client_id = _client_key(request, trust_proxy_headers=cfg.trust_proxy_headers)
-            if not limiter.allow(client_id):
+            if request.method == "POST" and not limiter.allow(client_id):
                 return _json_error(
                     status.HTTP_429_TOO_MANY_REQUESTS,
                     "Rate limit exceeded. Slow down, detective.",
