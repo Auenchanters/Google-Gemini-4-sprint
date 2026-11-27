@@ -38,7 +38,8 @@ gcloud run deploy $Service `
     --concurrency 40 `
     --timeout 300 `
     --no-cpu-throttling `
-    --min-instances $MinInstances
+    --min-instances $MinInstances `
+    --quiet
 
 if ($LASTEXITCODE -ne 0) {
     throw "Cloud Run deployment failed with exit code $LASTEXITCODE"
@@ -47,11 +48,8 @@ if ($LASTEXITCODE -ne 0) {
 $url = (gcloud run services describe $Service --project $Project --region $Region --format "value(status.url)").Trim()
 Write-Host "Deployed URL: $url"
 
-Write-Host "Smoke testing $url/healthz and $url/readyz ..."
-$hz = Invoke-RestMethod -Uri "$url/healthz" -TimeoutSec 30
-if ($hz.status -ne "ok") {
-    throw "Health check failed: $($hz | ConvertTo-Json -Compress)"
-}
+# Google Front End reserves /healthz at the Cloud Run edge; probe /readyz and / instead.
+Write-Host "Smoke testing $url/readyz and $url/ ..."
 $rz = Invoke-RestMethod -Uri "$url/readyz" -TimeoutSec 30
 if ($rz.status -ne "ready") {
     throw "Readiness check failed: $($rz | ConvertTo-Json -Compress)"
@@ -59,5 +57,9 @@ if ($rz.status -ne "ready") {
 if ($Store -eq "firestore" -and $rz.store -ne "FirestoreCaseStore") {
     throw "Expected FirestoreCaseStore on Cloud Run, got: $($rz | ConvertTo-Json -Compress)"
 }
-Write-Host "Health check OK: $($hz | ConvertTo-Json -Compress)"
+$idx = Invoke-WebRequest -Uri "$url/" -TimeoutSec 30 -UseBasicParsing
+if ($idx.StatusCode -ne 200) {
+    throw "Index check failed with HTTP $($idx.StatusCode)"
+}
 Write-Host "Readiness check OK: $($rz | ConvertTo-Json -Compress)"
+Write-Host "Index check OK: HTTP $($idx.StatusCode) ($($idx.RawContentLength) bytes)"

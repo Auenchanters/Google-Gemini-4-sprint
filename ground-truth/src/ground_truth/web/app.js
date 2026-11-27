@@ -339,12 +339,10 @@ async function checkBackend() {
   const statusEl = $("#status");
   if (!statusEl) return;
   try {
-    const [hz, rz] = await Promise.all([
-      apiJson("/healthz"),
-      apiJson("/readyz").catch(() => null),
-    ]);
-    if (hz?.status === "ok") {
-      const model = rz?.model || "gemini-4-neon";
+    // Use /readyz rather than /healthz because Google Front End reserves /healthz on Cloud Run.
+    const rz = await apiJson("/readyz");
+    if (rz?.status === "ready") {
+      const model = rz.model || "gemini-4-neon";
       statusEl.textContent = `Line is open · Live ${model} · Ready to open a case.`;
     } else {
       statusEl.textContent = "Precinct line is unhealthy — reload the page to reconnect.";

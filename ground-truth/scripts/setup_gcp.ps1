@@ -40,8 +40,12 @@ Write-Host "Enabling required Google Cloud APIs..."
 gcloud services enable @apis --project $Project
 
 Write-Host "Ensuring default Firestore Native database exists in $Region..."
+$prevPref = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $dbCheck = gcloud firestore databases describe --database="(default)" --project $Project --format="value(name)" 2>$null
-if (-not $dbCheck) {
+$dbExists = ($LASTEXITCODE -eq 0 -and $dbCheck)
+$ErrorActionPreference = $prevPref
+if (-not $dbExists) {
     gcloud firestore databases create --database="(default)" --location=$Region --type=firestore-native --project $Project
 }
 
