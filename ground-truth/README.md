@@ -2,11 +2,16 @@
 
 A noir interrogation game set in a rain-soaked, timeless fictional city. The suspects are Gemini agents, and they can lie, because they know what really happened.
 
+## Live Demo
+
+- **Play Live on Google Cloud Run:** https://ground-truth-fkxb2bf5qa-el.a.run.app (`asia-south1`, `gemini-4-neon` medium thinking on Vertex AI, `FirestoreCaseStore`)
+- **Demo Video:** [Watch the submission demo video](<!-- TODO: paste uploaded demo video URL here -->) *(master and <100 MB web copy built in `pitch/demo/`)*
+
 ## Deployment (Google Cloud Run)
 
 - **Target GCP Project:** `geminisprints26blr-3895` (`Gemini 4 Sprints BLR-3895`, region `asia-south1`)
-- **Cloud Run Service:** `ground-truth` (Vertex AI `gemini-4-neon` at `location=global`, `GT_STORE=firestore`, `GT_TRUST_PROXY_HEADERS=true`)
-- **One-Command Setup & Deploy:** run `./scripts/setup_gcp.ps1` once after authenticating with the sprint account, then `./scripts/deploy.ps1` (auto-verifies `/healthz` and `/readyz` with `FirestoreCaseStore`).
+- **Cloud Run Service:** `ground-truth` — live at https://ground-truth-fkxb2bf5qa-el.a.run.app (Vertex AI `gemini-4-neon` at `location=global`, `GT_STORE=firestore`, `GT_TRUST_PROXY_HEADERS=true`, `--no-cpu-throttling`)
+- **One-Command Setup & Deploy:** run `./scripts/setup_gcp.ps1` once after authenticating with the sprint account, then `./scripts/deploy.ps1` (auto-verifies `/readyz` with `FirestoreCaseStore` and `/` index).
 
 ## Problem Statement Alignment
 
@@ -16,9 +21,9 @@ Gemini 4 Sprints, **Gaming** theme: generative NPC dialogue, procedural world-bu
 |---|---|---|---|
 | R1 | Generative NPC dialogue | Three strictly isolated suspect agents answer free-form questions in character, driven only by their witnessed slice of the hidden timeline, private secret, holding-cell whispers, tactic, and stress/trust/fear meters | Implemented (`agents.py`, `engine.py`, `web/app.js`) |
 | R2 | Procedural world-building | The Case Architect generates a new universal noir crime night each game: fictional rain-soaked city, victim, 3 archetype-matched suspects with distinct voices and secrets, chronological minute-by-minute timeline, and forensic evidence | Implemented (`agents.py`, `models.py`, `views.py`) |
-| R3 | Adaptive gameplay | The asynchronous background Director agent observes the active room, holding-cell suspects, and transcript, injecting pinnable forensic clues, witness tips, alibi cracks, and holding-cell rumors without blocking player turns | Implemented (`agents.py`, `engine.py`) |
+| R3 | Adaptive gameplay | The asynchronous background Director agent runs outside the case lock (`--no-cpu-throttling`), observing the active room, holding-cell suspects, and transcript to inject pinnable forensic clues, witness tips, alibi cracks, and holding-cell rumors without blocking player turns | Implemented (`agents.py`, `engine.py`) |
 | R4 | Real Gemini API calls | Every case, suspect reply, contradiction check, Director action, and earned confession uses `generate_structured()` on `gemini-4-neon` (medium thinking) with strict Pydantic schemas, timeout, and exponential backoff retry | Implemented (`gemini.py`, `agents.py`) |
-| R5 | Deployed on Cloud Run | Non-root Python 3.13 container, `google-cloud-firestore` optimistic-concurrency persistence (`GT_STORE=firestore`), structured Cloud Logging, `/healthz` + `/readyz`, SAIF input/output guardrails, and Cloud Run deploy scripts for `geminisprints26blr-3895` | Ready (`Dockerfile`, `scripts/setup_gcp.ps1`, `scripts/deploy.ps1`) |
+| R5 | Deployed on Cloud Run | Non-root Python 3.13 container, `google-cloud-firestore` optimistic-concurrency persistence (`GT_STORE=firestore`), `--no-cpu-throttling`, structured Cloud Logging, `/readyz`, SAIF input/output guardrails, live at https://ground-truth-fkxb2bf5qa-el.a.run.app | Deployed (`Dockerfile`, `scripts/setup_gcp.ps1`, `scripts/deploy.ps1`) |
 
 ## Features
 

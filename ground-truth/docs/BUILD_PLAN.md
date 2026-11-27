@@ -9,17 +9,18 @@ Hard rules from the organisers: live working software (no mock-ups), real Gemini
 
 A noir interrogation game in a rain-soaked, timeless city (deliberately **not** tied to any country). A Case Architect agent writes a hidden minute-by-minute crime timeline. Three suspect agents each know only their own part of it, plus a private secret, so innocent people lie too. The player questions them with tactics (good cop, bad cop, bluff, silence) and pins contradicting statements on an evidence board. A Contradiction Checker verifies each pin against the hidden timeline. A Director agent watches progress and adapts the case. A suspect confesses only when verified contradictions push their stress past breaking point, so confessions can't be prompt-hacked.
 
-## Status on 25 November
+## Status on 28 November
 
 | Area | State |
 |---|---|
-| App skeleton | Done: FastAPI, `/healthz`, security headers, static client, strict lint/types, 12 tests (98.8% coverage), CI workflow, Dockerfile verified locally |
-| Domain models | Done: `Case`, `Suspect`, `TimelineEvent`, `Meters`, `Tactic` in `src/ground_truth/models.py` (they double as Gemini response schemas) |
-| Gemini helper | Done: `generate_structured()` in `src/ground_truth/gemini.py` (JSON schema call plus validation) |
-| Art | Done: 53 approved assets as WebP in `src/ground_truth/web/assets/` with `manifest.json` (see "Assets") |
-| Game logic | **Not started, on purpose**: it is built during the sprint |
-| Cloud Run | Configured for `geminisprints26blr-3895` (`Gemini 4 Sprints BLR-3895`): `scripts/setup_gcp.ps1` + `scripts/deploy.ps1` ready (Run, Build, Artifact Registry, Vertex AI, Firestore). Gemini via Vertex AI, no key or secret needed |
-| Gemini | **Blocked**: the only allowed model, `gemini-4-neon`, returns 403 until the billing account is eligible (see "Model") |
+| App & API | Done: FastAPI, `/readyz` + `/healthz`, security headers (strict CSP), SAIF prompt-injection & ground-truth leak scrubbing, strict lint/types, 34 tests (**96.38% branch coverage**), non-root Dockerfile |
+| Domain models | Done: `Case`, `Suspect`, `TimelineEvent`, `Meters`, `Tactic`, `DirectorAction`, `ContradictionVerdict`, `ConfessionSpeech` in `src/ground_truth/models.py` (double as Gemini response schemas) |
+| Gemini helper | Done: `generate_structured()` in `src/ground_truth/gemini.py` (one model `gemini-4-neon`, medium thinking, Vertex AI `global`, structured JSON only, timeout + exponential backoff) |
+| Art & UI | Done: 53 WebP assets with `manifest.json`, self-hosted OFL fonts (`Archivo Condensed`, `Inter`, `Geist Mono`), GPU-only motion with `prefers-reduced-motion`, reactive 3-state portrait crossfade (`51`/`52`/`53`), non-overlapping bottom-right `LIE` stamp, 0 px mobile overflow at 390×844 |
+| Game logic | Done: Case Architect, 3 strictly isolated Suspect agents, Contradiction Checker (Cap 60 → 2 proven lies unlock Breaking), lock-free async Adaptive Director, earned Confession & revealed timeline |
+| Cloud Run | **Deployed and verified live** at https://ground-truth-fkxb2bf5qa-el.a.run.app (`geminisprints26blr-3895`, `asia-south1`, `GT_STORE=firestore`, `FirestoreCaseStore`, `--no-cpu-throttling`, 0 console errors on live Confession run) |
+| Gemini | **Verified live end to end** on `geminisprints26blr-3895` (`Vertex AI`, `global`, `gemini-4-neon`, medium thinking) across Case Architect, Suspects ×3, Contradiction Checker, Adaptive Director, and Confession |
+| Demo & Pitch | Done: before/after interactive page & reel (`pitch/before-after/`), live Cloud Run demo master & <100 MB light copy (`pitch/demo/`), pre-delivery `review-qa` checks verified |
 
 ## Before the day (user)
 
