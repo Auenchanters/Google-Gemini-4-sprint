@@ -592,107 +592,126 @@ class GameEngine:
         task.add_done_callback(self._bg_tasks.discard)
 
     async def _run_director_safe(self, case_id: str) -> None:
-        """Run the Adaptive Director in the background and merge its intervention safely."""
+        """Run the Adaptive Director outside the case lock and merge its action safely."""
         try:
-            async with self._lock_for(case_id):
-                session = await self.store.get(case_id)
-                if session is None or session.status != "active":
-                    return
-                expected_ver = session.version
-                action = await agents.run_director(
-                    self.models, model=self.model, session=session, timeout_s=self.timeout_s
-                )
-                if action.action_type == "none":
-                    return
+            snapshot = await self.store.get(case_id)
+            if snapshot is None or snapshot.status != "active":
+                return
+            action = await agents.run_director(
+                self.models, model=self.model, session=snapshot, timeout_s=self.timeout_s
+            )
+            if action.action_type == "none":
+                return
 
-                safe_headline, _ = scrub_ground_truth_leak(
-                    action.headline or "Precinct Dispatch",
-                    session.case,
-                    allowed_suspect_id=None,
-                    fallback="Precinct Dispatch",
-                )
-                safe_detail, detail_leaked = scrub_ground_truth_leak(
-                    action.detail or action.holding_cell_whisper or "New lead logged.",
-                    session.case,
-                    allowed_suspect_id=None,
-                    fallback="Night desk logged a fresh lead from the crime scene.",
-                )
-                safe_whisper, _ = scrub_ground_truth_leak(
-                    action.holding_cell_whisper,
-                    session.case,
-                    allowed_suspect_id=None,
-                    fallback="",
-                )
-                if detail_leaked:
-                    log_event("WARNING", "director_output_scrubbed", case_id=case_id)
-
-                created_card_id: str | None = None
-                card_accent = action.accent if action.action_type == "inject_evidence" else None
-                if action.action_type in ("inject_evidence", "reveal_witness_tip", "crack_alibi"):
-                    raw_title = action.new_evidence_title or safe_headline
-                    card_title, title_leaked = scrub_ground_truth_leak(
-                        raw_title,
-                        session.case,
-                        allowed_suspect_id=None,
-                        fallback=safe_headline,
-                    )
-                    raw_desc = action.new_evidence_description or safe_detail
-                    safe_desc, desc_leaked = scrub_ground_truth_leak(
-                        raw_desc,
-                        session.case,
-                        allowed_suspect_id=None,
-                        fallback=safe_detail,
-                    )
-                    existing_titles = {c.title.lower() for c in session.cards}
+            for attempt in range(MAX_OCC_RETRIES + 1):
+                async with self._lock_for(case_id):
+                    session = await self.store.get(case_id)
                     if (
-                        not title_leaked
-                        and not desc_leaked
-                        and card_title
-                        and card_title.lower() not in existing_titles
+                        session is None
+                        or session.status != "active"
+                        or len(session.dispatches) >= MAX_DISPATCHES
                     ):
-                        created_card_id = f"dir_ev_{len(session.cards) + 1}"
-                        session.cards.append(
-                            BoardCard(
-                                card_id=created_card_id,
-                                kind="evidence",
-                                title=card_title,
-                                text=safe_desc,
-                                accent=card_accent,
-                                asset_id=action.asset_id,
-                            )
-                        )
+                        return
+                    expected_ver = session.version
 
-                if (
-                    action.target_suspect_id
-                    and action.target_suspect_id in session.meters
-                    and action.stress_nudge != 0
-                ):
-                    sid = action.target_suspect_id
-                    lies = sum(1 for p in session.proven_pins if p.liar_suspect_id == sid)
-                    cap = effective_question_cap(lies)
-                    m = session.meters[sid]
-                    if m.stress < cap:
-                        m.stress = min(cap, _clamp(m.stress + action.stress_nudge))
-
-                session.dispatches.append(
-                    DirectorDispatch(
-                        turn=session.turn_count,
-                        action_type=action.action_type,
-                        headline=safe_headline,
-                        detail=safe_detail,
-                        holding_cell_whisper=safe_whisper,
-                        card_id=created_card_id,
-                        accent=card_accent,
+                    safe_headline, _ = scrub_ground_truth_leak(
+                        action.headline or "Precinct Dispatch",
+                        session.case,
+                        allowed_suspect_id=None,
+                        fallback="Precinct Dispatch",
                     )
-                )
-                await self.store.save(session, expected_version=expected_ver)
-                log_event(
-                    "INFO",
-                    "director_action_applied",
-                    case_id=case_id,
-                    action_type=action.action_type,
-                    card_id=created_card_id,
-                )
+                    safe_detail, detail_leaked = scrub_ground_truth_leak(
+                        action.detail or action.holding_cell_whisper or "New lead logged.",
+                        session.case,
+                        allowed_suspect_id=None,
+                        fallback="Night desk logged a fresh lead from the crime scene.",
+                    )
+                    safe_whisper, _ = scrub_ground_truth_leak(
+                        action.holding_cell_whisper,
+                        session.case,
+                        allowed_suspect_id=None,
+                        fallback="",
+                    )
+                    if detail_leaked:
+                        log_event("WARNING", "director_output_scrubbed", case_id=case_id)
+
+                    created_card_id: str | None = None
+                    card_accent = action.accent if action.action_type == "inject_evidence" else None
+                    if action.action_type in (
+                        "inject_evidence",
+                        "reveal_witness_tip",
+                        "crack_alibi",
+                    ):
+                        raw_title = action.new_evidence_title or safe_headline
+                        card_title, title_leaked = scrub_ground_truth_leak(
+                            raw_title,
+                            session.case,
+                            allowed_suspect_id=None,
+                            fallback=safe_headline,
+                        )
+                        raw_desc = action.new_evidence_description or safe_detail
+                        safe_desc, desc_leaked = scrub_ground_truth_leak(
+                            raw_desc,
+                            session.case,
+                            allowed_suspect_id=None,
+                            fallback=safe_detail,
+                        )
+                        existing_titles = {c.title.lower() for c in session.cards}
+                        if (
+                            not title_leaked
+                            and not desc_leaked
+                            and card_title
+                            and card_title.lower() not in existing_titles
+                        ):
+                            created_card_id = f"dir_ev_{len(session.cards) + 1}"
+                            session.cards.append(
+                                BoardCard(
+                                    card_id=created_card_id,
+                                    kind="evidence",
+                                    title=card_title,
+                                    text=safe_desc,
+                                    accent=card_accent,
+                                    asset_id=action.asset_id,
+                                )
+                            )
+
+                    if (
+                        action.target_suspect_id
+                        and action.target_suspect_id in session.meters
+                        and action.stress_nudge != 0
+                    ):
+                        sid = action.target_suspect_id
+                        lies = sum(1 for p in session.proven_pins if p.liar_suspect_id == sid)
+                        cap = effective_question_cap(lies)
+                        m = session.meters[sid]
+                        if m.stress < cap:
+                            m.stress = min(cap, _clamp(m.stress + action.stress_nudge))
+
+                    session.dispatches.append(
+                        DirectorDispatch(
+                            turn=session.turn_count,
+                            action_type=action.action_type,
+                            headline=safe_headline,
+                            detail=safe_detail,
+                            holding_cell_whisper=safe_whisper,
+                            card_id=created_card_id,
+                            accent=card_accent,
+                        )
+                    )
+                    try:
+                        await self.store.save(session, expected_version=expected_ver)
+                    except ConcurrencyConflictError:
+                        if attempt == MAX_OCC_RETRIES:
+                            raise
+                        continue
+                    log_event(
+                        "INFO",
+                        "director_action_applied",
+                        case_id=case_id,
+                        action_type=action.action_type,
+                        card_id=created_card_id,
+                    )
+                    return
         except Exception as exc:
             log_event("WARNING", "director_background_error", case_id=case_id, error=str(exc))
         finally:

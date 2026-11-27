@@ -8,13 +8,12 @@ from pydantic import BaseModel, Field, SecretStr
 
 # One model for every agent (case, suspects, checker, director), always with medium thinking.
 DEFAULT_MODEL = "gemini-4-neon"
-DEFAULT_STORE_BACKEND: Literal["auto", "memory", "firestore"] = "auto"
+StoreBackend = Literal["memory", "firestore"]
+DEFAULT_STORE_BACKEND: StoreBackend = "memory"
 DEFAULT_FIRESTORE_COLLECTION = "gt_cases"
 DEFAULT_RATE_LIMIT_PER_MIN = 60
 DEFAULT_GEMINI_TIMEOUT_S = 45.0
 DEFAULT_MAX_REQUEST_BYTES = 65_536
-
-StoreBackend = Literal["auto", "memory", "firestore"]
 
 
 class Settings(BaseModel):

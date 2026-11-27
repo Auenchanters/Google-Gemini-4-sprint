@@ -287,16 +287,21 @@ def test_memory_and_firestore_stores_occ_lru_ttl_and_factory(
 
     asyncio.run(check_tx())
 
-    # Factory branches: memory, auto fallback, explicit firestore failure, firestore success.
+    # Factory branches: default memory (skips Firestore), firestore failure, firestore success.
+    def _fail_if_called() -> Any:
+        raise AssertionError("Firestore client must not be constructed for memory store")
+
+    monkeypatch.setattr("ground_truth.store._create_firestore_client", _fail_if_called)
+    assert isinstance(
+        build_store(Settings(gemini_api_key=None, model=DEFAULT_MODEL)),
+        MemoryCaseStore,
+    )
     assert isinstance(
         build_store(Settings(gemini_api_key=None, model=DEFAULT_MODEL, store_backend="memory")),
         MemoryCaseStore,
     )
+
     monkeypatch.setattr("ground_truth.store._create_firestore_client", lambda: None)
-    assert isinstance(
-        build_store(Settings(gemini_api_key=None, model=DEFAULT_MODEL, store_backend="auto")),
-        MemoryCaseStore,
-    )
     with pytest.raises(RuntimeError, match="GT_STORE=firestore"):
         build_store(Settings(gemini_api_key=None, model=DEFAULT_MODEL, store_backend="firestore"))
 

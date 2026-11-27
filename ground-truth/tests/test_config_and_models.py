@@ -1,14 +1,26 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from ground_truth.config import DEFAULT_MODEL, load_settings
+from ground_truth.config import DEFAULT_MODEL, DEFAULT_STORE_BACKEND, load_settings
 from ground_truth.models import Case, Meters, Suspect, TimelineEvent
 
 
-def test_settings_default_to_one_model_and_no_key() -> None:
+def test_settings_default_to_one_model_memory_store_and_no_key() -> None:
     settings = load_settings({})
     assert settings.gemini_api_key is None
     assert settings.model == DEFAULT_MODEL == "gemini-4-neon"
+    assert settings.store_backend == DEFAULT_STORE_BACKEND == "memory"
+    assert load_settings({"GT_STORE": "auto"}).store_backend == "memory"
+    assert load_settings({"GT_STORE": "firestore"}).store_backend == "firestore"
+
+
+def test_deploy_script_keeps_cpu_unthrottled_for_background_director() -> None:
+    deploy_ps1 = Path(__file__).resolve().parents[1] / "scripts" / "deploy.ps1"
+    content = deploy_ps1.read_text(encoding="utf-8")
+    assert "--no-cpu-throttling" in content
+    assert "GT_STORE=$Store" in content
 
 
 def test_settings_treat_blank_env_values_as_defaults() -> None:

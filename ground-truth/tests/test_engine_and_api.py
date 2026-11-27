@@ -717,3 +717,64 @@ def test_no_premature_breaking_cue_after_single_pin_at_stress_60() -> None:
         assert s1_after["mood"] == "breaking"
         assert s1_after["pulse"] == "Pulse: breaking"
         assert s1_after["demeanor"] == "Cornered"
+
+
+def test_director_runs_outside_case_lock_and_reloads_safely() -> None:
+    """Background Director must not block player turns and must skip closed cases on reload."""
+
+    class PausingDirectorModels(ScriptedModels):
+        def __init__(self) -> None:
+            super().__init__()
+            self.director_started = asyncio.Event()
+            self.director_release = asyncio.Event()
+
+        async def generate_content(
+            self, *, model: str, contents: str, config: types.GenerateContentConfig
+        ) -> types.GenerateContentResponse:
+            name = getattr(config.response_schema, "__name__", "")
+            if name == "DirectorAction":
+                self.director_started.set()
+                await self.director_release.wait()
+            return await super().generate_content(model=model, contents=contents, config=config)
+
+    async def scenario() -> None:
+        # 1. Player turn completes immediately while Director Gemini call is still in-flight.
+        models = PausingDirectorModels()
+        eng = GameEngine(models=models, model=DEFAULT_MODEL, store=MemoryCaseStore())
+        pub = await eng.create_case()
+        for i in range(3):
+            await eng.interrogate(pub.case_id, "s1", "bad_cop", f"Question {i}?")
+        await asyncio.wait_for(models.director_started.wait(), timeout=1.0)
+
+        # If Director held the case lock, this turn would time out waiting for director_release.
+        turn4 = await asyncio.wait_for(
+            eng.interrogate(pub.case_id, "s1", "good_cop", "Concurrent turn 4?"),
+            timeout=1.0,
+        )
+        assert turn4.turn_count == 4
+
+        models.director_release.set()
+        await eng.drain_background()
+        after = await eng.get_case(pub.case_id)
+        assert after.turn_count == 4
+        assert len(after.dispatches) == 1
+        assert any(c.title == "Wool Fiber Swab" for c in after.cards)
+
+        # 2. If the case closes while Director is in-flight, reload sees closed status and skips.
+        models2 = PausingDirectorModels()
+        eng2 = GameEngine(models=models2, model=DEFAULT_MODEL, store=MemoryCaseStore())
+        pub2 = await eng2.create_case()
+        for i in range(3):
+            await eng2.interrogate(pub2.case_id, "s1", "bad_cop", f"Closed test {i}?")
+        await asyncio.wait_for(models2.director_started.wait(), timeout=1.0)
+
+        closed = await asyncio.wait_for(eng2.accuse(pub2.case_id, "s2"), timeout=1.0)
+        assert closed.status == "lost"
+
+        models2.director_release.set()
+        await eng2.drain_background()
+        final_view = await eng2.get_case(pub2.case_id)
+        assert final_view.status == "lost"
+        assert final_view.dispatches == []
+
+    asyncio.run(scenario())

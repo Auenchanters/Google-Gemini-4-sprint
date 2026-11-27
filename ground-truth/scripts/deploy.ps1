@@ -37,6 +37,7 @@ gcloud run deploy $Service `
     --memory 512Mi `
     --concurrency 40 `
     --timeout 300 `
+    --no-cpu-throttling `
     --min-instances $MinInstances
 
 if ($LASTEXITCODE -ne 0) {

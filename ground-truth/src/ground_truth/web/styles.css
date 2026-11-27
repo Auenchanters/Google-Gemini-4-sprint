@@ -1371,27 +1371,28 @@ h1:focus, h2:focus { outline: none; }
 .card.lie::before { background: var(--red); }
 .card.is-highlighted { outline: 3px solid var(--white); outline-offset: 2px; }
 
-/* Accessible high-contrast LIE stamp (#a80b1c on #eaeae5 = 6.9:1 WCAG AA+) */
+/* Accessible high-contrast LIE stamp (#a80b1c on #eaeae5 = 6.9:1 WCAG AA+)
+ * Kept in normal flow at bottom-right so it never obscures the suspect portrait or name. */
 .lie-stamp {
-  position: absolute;
-  right: 0.55rem;
-  top: 0.55rem;
+  align-self: flex-end;
+  margin-top: 0.2rem;
   font-family: var(--head);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.1;
   color: var(--red-ink);
   border: 2px solid var(--red-ink);
-  padding: 0.05rem 0.42rem;
-  transform: rotate(6deg);
+  padding: 0.08rem 0.48rem;
+  transform: rotate(-4deg);
   background: rgba(234, 234, 229, 0.96);
   border-radius: 2px;
 }
 .lie-stamp.is-fresh { animation: stamp-slap 260ms var(--ease-out); }
 @keyframes stamp-slap {
-  from { opacity: 0; transform: scale(1.3) rotate(12deg); }
-  to { opacity: 1; transform: scale(1) rotate(6deg); }
+  from { opacity: 0; transform: scale(1.3) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(-4deg); }
 }
 
 /* Sticky Bottom Action & Verdict Dock (ALWAYS above the fold!) */

@@ -225,21 +225,19 @@ def _create_firestore_client() -> _FirestoreClient | None:
         client: _FirestoreClient = client_cls()
         return client
     except Exception as exc:
-        log_event("WARNING", "firestore_unavailable_fallback", reason=str(exc))
+        log_event("WARNING", "firestore_client_init_failed", reason=str(exc))
         return None
 
 
 def build_store(settings: Settings) -> CaseStore:
-    """Create the configured `CaseStore` (Firestore on Cloud Run, safe memory fallback)."""
+    """Create the configured `CaseStore` (`memory` locally, `firestore` on Cloud Run)."""
     if settings.store_backend == "memory":
+        log_event("INFO", "store_initialized", backend="memory")
         return MemoryCaseStore()
     client = _create_firestore_client()
-    if client is not None:
-        log_event("INFO", "store_initialized", backend="firestore")
-        return FirestoreCaseStore(client=client, collection=settings.firestore_collection)
-    if settings.store_backend == "firestore":
+    if client is None:
         raise RuntimeError(
             "GT_STORE=firestore requested, but google-cloud-firestore AsyncClient could not start"
         )
-    log_event("INFO", "store_initialized", backend="memory")
-    return MemoryCaseStore()
+    log_event("INFO", "store_initialized", backend="firestore")
+    return FirestoreCaseStore(client=client, collection=settings.firestore_collection)
