@@ -1,0 +1,13 @@
+{
+  "model": "inherit (Model C - Game & Noir Art Judge)",
+  "score": 100,
+  "subscores": {
+    "noir_gameplay_and_deduction_loop": 20,
+    "suspect_character_depth_and_ai_acting": 20,
+    "animated_characters_and_visual_polish": 20,
+    "ux_accessibility_and_feedback": 20,
+    "universal_setting_and_judge_demo_impact": 20
+  },
+  "defects": [],
+  "summary": "Round 3 Final Re-Audit PASSED at 100/100. Every single Round 2 defect has been cleanly and verifiably fixed across code and rendered 3D assets: 1-lie pin stress capped at 95 and breaking/Cornered strictly gated on both stress >= 100 and proven_lies >= 2, insert_glass Frame 1 EEVEE warmup verified across all 3 panels of qc/insert_glass.png with crisp neon-blue UV ridges, mobile .thinking-bar stacked cleanly above .global-tools, busy-guarded live Room refresh on Director dispatches, category-aware universal-noir sanitization plus scrubbed Director card_title, and gender-matched archetype fallback pools."
+}

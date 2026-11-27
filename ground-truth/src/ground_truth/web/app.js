@@ -117,6 +117,9 @@ function syncBusyControls() {
   if (askInput) askInput.disabled = locked || !active;
   const askSubmit = $("#ask-submit");
   if (askSubmit) askSubmit.disabled = locked || !active;
+  document.querySelectorAll("[data-go]").forEach((b) => {
+    b.disabled = locked;
+  });
   document.querySelectorAll("#quick-questions button").forEach((b) => {
     b.disabled = locked || !active;
   });
@@ -305,9 +308,10 @@ function buildSuggestedQuestions(view, suspect) {
     .map((t) => t.text.toLowerCase())
     .join(" ");
 
-  const suggestions = [
-    `Where exactly were you during the hour before ${view.victim} died?`,
-  ];
+  const suggestions = [];
+  if (!seenText.includes("hour before") && !seenText.includes("where")) {
+    suggestions.push(`Where exactly were you during the hour before ${view.victim} died?`);
+  }
   for (const ev of evCards) {
     if (suggestions.length >= 3) break;
     if (!seenText.includes(ev.title.toLowerCase())) {
@@ -320,6 +324,9 @@ function buildSuggestedQuestions(view, suspect) {
   }
   if (suggestions.length < 3) {
     suggestions.push(`What are you hiding from the precinct tonight, ${suspect.name.split(" ")[0]}?`);
+  }
+  if (suggestions.length < 3) {
+    suggestions.push(`Did you see anyone else near ${view.setting} before midnight?`);
   }
   return suggestions.slice(0, 3);
 }
@@ -813,13 +820,15 @@ function scheduleDispatchPoll(step = 0) {
   const knownDispatches = state.view.dispatches.length;
   const knownCards = state.view.cards.length;
   state.pollTimer = setTimeout(async () => {
-    if (!state.view || state.view.case_id !== cid || state.view.status !== "active") return;
+    if (state.busy || !state.view || state.view.case_id !== cid || state.view.status !== "active") return;
     try {
       const fresh = await apiJson(`/api/cases/${encodeURIComponent(cid)}`);
+      if (state.busy || !state.view || state.view.case_id !== cid || state.view.status !== "active") return;
       if (fresh.dispatches.length !== knownDispatches || fresh.cards.length !== knownCards) {
         state.view = fresh;
         renderDispatch();
         renderHud();
+        if ($("#room")?.classList.contains("active")) renderRoom();
         if ($("#board")?.classList.contains("active")) renderBoard();
         const newest = fresh.dispatches[fresh.dispatches.length - 1];
         if (newest) announce(`New dispatch: ${newest.headline}. ${newest.detail}`);

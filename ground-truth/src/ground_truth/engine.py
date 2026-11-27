@@ -454,8 +454,16 @@ class GameEngine:
                 if is_valid_pin and liar_sid is not None and liar_card is not None:
                     liar_card.proven_lie = True
                     impact = max(35, verdict.stress_impact)
-                    session.meters[liar_sid].stress = _clamp(
-                        session.meters[liar_sid].stress + impact
+                    proven_after = (
+                        sum(1 for p in session.proven_pins if p.liar_suspect_id == liar_sid) + 1
+                    )
+                    pin_cap = (
+                        BREAK_THRESHOLD
+                        if proven_after >= MIN_PROVEN_CONTRADICTIONS
+                        else BREAK_THRESHOLD - 5
+                    )
+                    session.meters[liar_sid].stress = min(
+                        pin_cap, _clamp(session.meters[liar_sid].stress + impact)
                     )
                     session.meters[liar_sid].fear = _clamp(session.meters[liar_sid].fear + 18)
                     session.turns_since_pin = 0
@@ -621,7 +629,13 @@ class GameEngine:
                 created_card_id: str | None = None
                 card_accent = action.accent if action.action_type == "inject_evidence" else None
                 if action.action_type in ("inject_evidence", "reveal_witness_tip", "crack_alibi"):
-                    card_title = action.new_evidence_title or safe_headline
+                    raw_title = action.new_evidence_title or safe_headline
+                    card_title, title_leaked = scrub_ground_truth_leak(
+                        raw_title,
+                        session.case,
+                        allowed_suspect_id=None,
+                        fallback=safe_headline,
+                    )
                     raw_desc = action.new_evidence_description or safe_detail
                     safe_desc, desc_leaked = scrub_ground_truth_leak(
                         raw_desc,
@@ -630,7 +644,12 @@ class GameEngine:
                         fallback=safe_detail,
                     )
                     existing_titles = {c.title.lower() for c in session.cards}
-                    if not desc_leaked and card_title and card_title.lower() not in existing_titles:
+                    if (
+                        not title_leaked
+                        and not desc_leaked
+                        and card_title
+                        and card_title.lower() not in existing_titles
+                    ):
                         created_card_id = f"dir_ev_{len(session.cards) + 1}"
                         session.cards.append(
                             BoardCard(

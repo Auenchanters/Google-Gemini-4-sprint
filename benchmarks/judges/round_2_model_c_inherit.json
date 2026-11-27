@@ -1,0 +1,50 @@
+{
+  "model": "inherit (Model C - Game & Noir Art Judge)",
+  "score": 90,
+  "subscores": {
+    "noir_gameplay_and_deduction_loop": 17,
+    "suspect_character_depth_and_ai_acting": 19,
+    "animated_characters_and_visual_polish": 17,
+    "ux_accessibility_and_feedback": 18,
+    "universal_setting_and_judge_demo_impact": 19
+  },
+  "defects": [
+    {
+      "severity": "high",
+      "file": "ground-truth/src/ground_truth/views.py",
+      "issue": "Premature 'Pulse: breaking' and red breaking frame after ONLY 1 proven lie when stress hits 100 from 60 + 40.",
+      "required_fix": "Cap stress after a valid pin at BREAK_THRESHOLD - 5 (95) whenever proven_lies < MIN_PROVEN_CONTRADICTIONS, and require both stress >= 100 and proven_lies >= 2 in _pulse_band() and _demeanor_band()."
+    },
+    {
+      "severity": "high",
+      "file": "prototype/film/shots.py",
+      "issue": "Pitch-black Frame 1 glitch in re-rendered insert_glass shot (f_0001.png black except floating blue print).",
+      "required_fix": "Fix Frame 1 lighting/depsgraph state in insert_glass, re-render insert_glass, verify panel 1 of qc/insert_glass.png, and re-run assemble.py."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/styles.css",
+      "issue": "Fixed bottom control collision between .thinking-bar and .global-tools on narrow mobile viewports (360-520px).",
+      "required_fix": "Move .thinking-bar above .global-tools under @media (max-width: 640px)."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "Background Director poll omits live Room refresh (tabs/stage/quick-questions) and lacks a busy-state guard before overwriting state.view.",
+      "required_fix": "Guard against state.busy before overwriting state.view and refresh tabs/stage/quick-questions when #room is active."
+    },
+    {
+      "severity": "medium",
+      "file": "ground-truth/src/ground_truth/guardrails.py",
+      "issue": "Blanket 'the precinct' replacement in sanitize_country_leaks() breaks currencies/nationalities, and engine.py does not scrub Director card_title.",
+      "required_fix": "Use category-aware replacements in sanitize_country_leaks() and scrub card_title through scrub_ground_truth_leak()."
+    },
+    {
+      "severity": "low",
+      "file": "ground-truth/src/ground_truth/web/app.js",
+      "issue": "syncBusyControls() omits [data-go] buttons, buildSuggestedQuestions() never retires opening alibi question, and _resolve_archetypes() falls back to female archetypes when deduplicating duplicate 'porter'.",
+      "required_fix": "Lock [data-go] buttons in syncBusyControls(), retire asked opening alibi question, and use gender-matched fallback pools in _resolve_archetypes()."
+    }
+  ],
+  "summary": "Massive turnaround from Round 1 (55 -> 90/100). Only two genuine high-severity defects (premature breaking UI after 1 lie and pitch-black frame 1 in insert_glass) plus four medium/low polish items remain before 100/100."
+}

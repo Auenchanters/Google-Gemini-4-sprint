@@ -162,11 +162,28 @@ def contains_country_leak(text: str) -> list[str]:
     return sorted({m.group(0) for m in _COUNTRY_LEAK_RE.finditer(text)})
 
 
+_CURRENCY_LEAK_RE = re.compile(
+    r"\b(rupees?|pounds?\s+sterling|dollars?|euros?|yen)\b",
+    re.IGNORECASE,
+)
+_AGENCY_LEAK_RE = re.compile(
+    r"\b(scotland\s+yard|mi5|mi6|fbi|nypd|lapd|cia|interpol)\b",
+    re.IGNORECASE,
+)
+_NATIONALITY_LEAK_RE = re.compile(
+    r"\b(indian|english|british|american|french|german|italian|spanish|russian|japanese|chinese)\b",
+    re.IGNORECASE,
+)
+
+
 def sanitize_country_leaks(text: str) -> str:
-    """Replace any incidental real-world place/agency leaks with neutral noir phrasing."""
+    """Replace any incidental real-world place, currency, agency, or nationality leaks cleanly."""
     if not text:
         return text
-    return _COUNTRY_LEAK_RE.sub("the precinct", text)
+    cleaned = _CURRENCY_LEAK_RE.sub("bills", text)
+    cleaned = _AGENCY_LEAK_RE.sub("the bureau", cleaned)
+    cleaned = _NATIONALITY_LEAK_RE.sub("foreign", cleaned)
+    return _COUNTRY_LEAK_RE.sub("the city", cleaned)
 
 
 def sanitize_player_input(text: str, *, max_length: int = 400) -> str:

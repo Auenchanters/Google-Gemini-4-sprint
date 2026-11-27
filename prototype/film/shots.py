@@ -491,6 +491,12 @@ def shot(name):
         chars.idle(rig, fr, seed=7, look=4.0, nod=2.2, turn=(24, 96, -16.0), body=body, mood="calm")
         gt.camera([(1, (-6.0, 3.3, 1.7), (-7.0, 6.45, 1.6)), (fr, (-4.0, -0.4, 4.0), (-7.0, 6.45, 1.4))], lens=32, fstop=4.0, shake=0.006)
     grade()
+    # Warm depsgraph and EEVEE light state across frames 2->1 so frame 1 never drops scene lighting.
+    sc = bpy.context.scene
+    sc.frame_set(min(2, fr))
+    bpy.context.view_layer.update()
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
 
 
 if __name__ == "__main__":

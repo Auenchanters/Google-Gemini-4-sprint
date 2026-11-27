@@ -43,25 +43,30 @@ ARCHETYPE_PORTRAITS: dict[PortraitArchetype, str] = {
     "vendor": "assets/characters/06_witness-street-vendor.webp",
 }
 
-FALLBACK_ARCHETYPES: tuple[PortraitArchetype, ...] = ("porter", "singer", "lawyer")
+MALE_ARCHETYPES: tuple[PortraitArchetype, ...] = ("porter", "landlord", "founder", "vendor")
+FEMALE_ARCHETYPES: tuple[PortraitArchetype, ...] = ("singer", "lawyer")
 
 
-def _pulse_band(stress: int) -> tuple[str, str]:
-    """Map hidden stress into a public mood tag and pulse readout."""
+def _pulse_band(stress: int, proven_lies: int = 0) -> tuple[str, str]:
+    """Map hidden stress and proven lies into a public mood tag and pulse readout.
+
+    Never surfaces `breaking` until BOTH stress >= BREAK_THRESHOLD and proven_lies >= 2,
+    preventing misleading UI cues that bait premature accusations.
+    """
     if stress < 40:
         return "calm", "Pulse: steady"
     if stress < 80:
         return "nervous", "Pulse: quickening"
-    if stress < BREAK_THRESHOLD:
-        return "nervous", "Pulse: racing"
-    return "breaking", "Pulse: breaking"
+    if stress >= BREAK_THRESHOLD and proven_lies >= MIN_PROVEN_CONTRADICTIONS:
+        return "breaking", "Pulse: breaking"
+    return "nervous", "Pulse: racing"
 
 
-def _demeanor_band(meters: Meters) -> str:
+def _demeanor_band(meters: Meters, proven_lies: int = 0) -> str:
     """Project hidden emotional meters into a qualitative noir read without numeric leakage."""
-    if meters.stress >= BREAK_THRESHOLD:
+    if meters.stress >= BREAK_THRESHOLD and proven_lies >= MIN_PROVEN_CONTRADICTIONS:
         return "Cornered"
-    if meters.fear >= 65:
+    if meters.fear >= 65 or meters.stress >= 80:
         return "Rattled"
     if meters.trust >= 65:
         return "Opening up"
@@ -73,31 +78,24 @@ def _demeanor_band(meters: Meters) -> str:
 
 
 def _resolve_archetypes(session: GameSession) -> list[PortraitArchetype]:
-    """Ensure the 3 suspects render with distinct portraits matching their archetypes."""
+    """Ensure the 3 suspects render with distinct, gender-consistent portraits."""
     chosen = [s.portrait_archetype for s in session.case.suspects]
-    # If all 3 defaulted to 'porter' (e.g. legacy payload), spread across classic noir trio.
     if len(set(chosen)) < len(chosen):
         used: set[PortraitArchetype] = set()
         resolved: list[PortraitArchetype] = []
-        pool: tuple[PortraitArchetype, ...] = (
-            "porter",
-            "singer",
-            "lawyer",
-            "landlord",
-            "founder",
-            "vendor",
-        )
-        for idx, arch in enumerate(chosen):
+        for arch in chosen:
             if arch not in used:
                 resolved.append(arch)
                 used.add(arch)
-            else:
-                fallback = next(
-                    (cand for cand in (*FALLBACK_ARCHETYPES[idx:], *pool) if cand not in used),
-                    arch,
-                )
-                resolved.append(fallback)
-                used.add(fallback)
+                continue
+            preferred = (
+                FEMALE_ARCHETYPES + MALE_ARCHETYPES
+                if arch in FEMALE_ARCHETYPES
+                else MALE_ARCHETYPES + FEMALE_ARCHETYPES
+            )
+            fallback = next((cand for cand in preferred if cand not in used), arch)
+            resolved.append(fallback)
+            used.add(fallback)
         return resolved
     return chosen
 
@@ -230,8 +228,8 @@ def project_session(
         meters = session.meters[suspect.suspect_id]
         stress = meters.stress
         arch = arch_by_id[suspect.suspect_id]
-        mood, pulse = _pulse_band(stress)
         lies = sum(1 for pin in session.proven_pins if pin.liar_suspect_id == suspect.suspect_id)
+        mood, pulse = _pulse_band(stress, lies)
         public_suspects.append(
             PublicSuspect(
                 suspect_id=suspect.suspect_id,
@@ -240,7 +238,7 @@ def project_session(
                 portrait_archetype=arch,
                 mood=mood,
                 pulse=pulse,
-                demeanor=_demeanor_band(meters),
+                demeanor=_demeanor_band(meters, lies),
                 stress_ratio=round(min(stress, BREAK_THRESHOLD) / BREAK_THRESHOLD, 2),
                 portrait=_portrait_for(arch, stress),
                 proven_lies=lies,

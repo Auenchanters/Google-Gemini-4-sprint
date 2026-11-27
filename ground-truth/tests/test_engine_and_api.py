@@ -674,7 +674,8 @@ def test_resolve_liar_card_views_demeanor_and_portraits() -> None:
     assert GameEngine._resolve_liar_card(st1, ev1, "s1", None) is st1
     assert GameEngine._resolve_liar_card(st2, ev1, "s1", None) is st2
 
-    assert _demeanor_band(Meters(stress=100, trust=50, fear=20)) == "Cornered"
+    assert _demeanor_band(Meters(stress=100, trust=50, fear=20), proven_lies=2) == "Cornered"
+    assert _demeanor_band(Meters(stress=100, trust=50, fear=20), proven_lies=1) == "Rattled"
     assert _demeanor_band(Meters(stress=40, trust=50, fear=70)) == "Rattled"
     assert _demeanor_band(Meters(stress=20, trust=70, fear=20)) == "Opening up"
     assert _demeanor_band(Meters(stress=20, trust=20, fear=20)) == "Hostile"
@@ -684,3 +685,35 @@ def test_resolve_liar_card_views_demeanor_and_portraits() -> None:
     assert "52_suspect" in _portrait_for("porter", 55)
     assert "53_suspect" in _portrait_for("porter", 90)
     assert "05_suspect" in _portrait_for("singer", 90)
+
+
+def test_no_premature_breaking_cue_after_single_pin_at_stress_60() -> None:
+    """Even when stress is at 60 and a single pin adds 42 impact, 1 lie must NOT show breaking."""
+    fm = ScriptedModels(stress_delta_override=15)
+    with make_client(fm) as client:
+        cid = client.post("/api/cases", json={}).json()["case_id"]
+        for i in range(4):
+            r = client.post(
+                f"/api/cases/{cid}/interrogate",
+                json={"suspect_id": "s1", "tactic": "bad_cop", "question": f"Pressure {i}?"},
+            )
+        cards = r.json()["cards"]
+        sts = [c["card_id"] for c in cards if c["kind"] == "statement"]
+        evs = [c["card_id"] for c in cards if c["kind"] == "evidence"]
+
+        p1 = client.post(f"/api/cases/{cid}/pin", json={"card_a": sts[0], "card_b": evs[0]})
+        s1 = p1.json()["suspects"][0]
+        assert s1["proven_lies"] == 1
+        assert s1["breaking"] is False
+        assert s1["mood"] != "breaking"
+        assert s1["pulse"] == "Pulse: racing"
+        assert s1["demeanor"] != "Cornered"
+
+        # Second pin unlocks true breaking state cleanly.
+        p2 = client.post(f"/api/cases/{cid}/pin", json={"card_a": sts[1], "card_b": evs[1]})
+        s1_after = p2.json()["suspects"][0]
+        assert s1_after["proven_lies"] == 2
+        assert s1_after["breaking"] is True
+        assert s1_after["mood"] == "breaking"
+        assert s1_after["pulse"] == "Pulse: breaking"
+        assert s1_after["demeanor"] == "Cornered"

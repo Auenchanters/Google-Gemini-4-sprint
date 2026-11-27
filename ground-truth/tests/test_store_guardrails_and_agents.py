@@ -94,6 +94,9 @@ def test_guardrails_homoglyphs_leak_scrubbing_and_bounded_limiter() -> None:
     assert contains_country_leak("Set in Mumbai, India with FBI") == ["FBI", "India", "Mumbai"]
     assert contains_country_leak("Set in Port Veyra") == []
     assert "Mumbai" not in sanitize_country_leaks("He flew from Mumbai.")
+    assert "bills" in sanitize_country_leaks("Paid 500 dollars in cash.")
+    assert "the bureau" in sanitize_country_leaks("Called the FBI immediately.")
+    assert "foreign" in sanitize_country_leaks("A French witness saw nothing.")
     assert sanitize_country_leaks("") == ""
     assert sanitize_player_input("  hello\x00\u200b   world \n ") == "hello world"
 

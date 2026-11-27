@@ -811,6 +811,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.82); }
   .end-inner, .victim, .accuse-opts { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 640px) {
+  .thinking-bar { bottom: 3.4rem; right: 0.9rem; }
+}
+
 @media (max-width: 520px) {
   #tactics { grid-template-columns: repeat(2, 1fr); }
 }

@@ -1,0 +1,13 @@
+{
+  "model": "flash (Model B - Security & Red-Team Judge)",
+  "score": 100,
+  "subscores": {
+    "prompt_injection_and_saif": 20,
+    "zero_ground_truth_leakage": 20,
+    "concurrency_and_memory_safety": 20,
+    "web_and_http_security": 20,
+    "edge_case_and_bug_free_logic": 20
+  },
+  "defects": [],
+  "summary": "Round 3 Delta Re-Verification PASSED (100/100). All targeted refinements in engine.py, views.py, guardrails.py, and web/app.js verified cleanly with zero regressions: 1-lie pin stress cap strictly enforced at 95, Director card_title scrubbed via scrub_ground_truth_leak(), views.py gates breaking/Cornered strictly on both stress >= 100 and proven_lies >= 2, category-aware sanitize_country_leaks(), and state.busy poll guards plus locked [data-go] buttons."
+}
