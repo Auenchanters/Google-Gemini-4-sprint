@@ -1,0 +1,44 @@
+/* Grayscale noir palette, matching the pitch deck. */
+:root {
+  --ink: #0b0b0c;
+  --panel: #151517;
+  --rule: #3a3a3e;
+  --muted: #a6a6a2;
+  --paper: #ecece8;
+  --head: Bahnschrift, "Arial Narrow", sans-serif;
+  --body: Georgia, "Times New Roman", serif;
+  --mono: "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--paper);
+  font: 1.05rem/1.5 var(--body);
+}
+
+.masthead, main { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem; }
+
+h1 {
+  margin: 0.25rem 0;
+  font: 600 condensed 4rem/1 var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.label {
+  margin: 0;
+  font: 700 0.8rem var(--mono);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tagline { font-style: italic; color: var(--muted); }
+
+main { border-top: 1px solid var(--rule); }
+
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }

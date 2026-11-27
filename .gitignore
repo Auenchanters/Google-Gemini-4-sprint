@@ -1,0 +1,29 @@
+# Python & tool caches
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+.claude/
+
+# Large regenerable external downloads & intermediate render caches
+resources/downloads/
+resources/skills/
+resources/vendor/
+art/rounds/
+prototype/cutscenes/.sfx/
+prototype/film/out/*
+!prototype/film/out/qc/
+prototype/film/out/qc/*
+!prototype/film/out/qc/*.png

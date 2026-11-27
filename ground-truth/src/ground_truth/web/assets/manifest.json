@@ -1,0 +1,479 @@
+[
+ {
+  "id": 1,
+  "name": "Detective, full figure",
+  "category": "characters",
+  "file": "assets/characters/01_detective-full-figure.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 2,
+  "name": "Detective, portrait",
+  "category": "characters",
+  "file": "assets/characters/02_detective-portrait.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 3,
+  "name": "Suspect: landlord",
+  "category": "characters",
+  "file": "assets/characters/03_suspect-landlord.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 4,
+  "name": "Suspect: startup founder",
+  "category": "characters",
+  "file": "assets/characters/04_suspect-startup-founder.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 5,
+  "name": "Suspect: nightclub singer",
+  "category": "characters",
+  "file": "assets/characters/05_suspect-nightclub-singer.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 6,
+  "name": "Witness: street vendor",
+  "category": "characters",
+  "file": "assets/characters/06_witness-street-vendor.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 7,
+  "name": "Suspect: corporate lawyer",
+  "category": "characters",
+  "file": "assets/characters/07_suspect-corporate-lawyer.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 8,
+  "name": "Constable sidekick",
+  "category": "characters",
+  "file": "assets/characters/08_constable-sidekick.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 9,
+  "name": "Victim chalk outline",
+  "category": "characters",
+  "file": "assets/characters/09_victim-chalk-outline.webp",
+  "width": 1216,
+  "height": 912,
+  "accent": "red"
+ },
+ {
+  "id": 10,
+  "name": "Hooded figure on rooftop",
+  "category": "characters",
+  "file": "assets/characters/10_hooded-figure-on-rooftop.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 11,
+  "name": "Suspect breaking: 3 states",
+  "category": "characters",
+  "file": "assets/characters/11_suspect-breaking-3-states.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 12,
+  "name": "Detective walking to skyline",
+  "category": "characters",
+  "file": "assets/characters/12_detective-walking-to-skyline.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 13,
+  "name": "Police commissioner",
+  "category": "characters",
+  "file": "assets/characters/13_police-commissioner.webp",
+  "width": 1216,
+  "height": 912,
+  "accent": null
+ },
+ {
+  "id": 14,
+  "name": "Forensics analyst",
+  "category": "characters",
+  "file": "assets/characters/14_forensics-analyst.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": "blue"
+ },
+ {
+  "id": 15,
+  "name": "Interrogation room",
+  "category": "places",
+  "file": "assets/places/15_interrogation-room.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 16,
+  "name": "Interrogation room, painted",
+  "category": "places",
+  "file": "assets/places/16_interrogation-room-painted.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 17,
+  "name": "Tenement corridor in rain",
+  "category": "places",
+  "file": "assets/places/17_tenement-corridor-in-rain.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 18,
+  "name": "Startup office at 3 a.m.",
+  "category": "places",
+  "file": "assets/places/18_startup-office-at-3-a-m.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 19,
+  "name": "Rainy street with taxis",
+  "category": "places",
+  "file": "assets/places/19_rainy-street-with-taxis.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 20,
+  "name": "Holding cell",
+  "category": "places",
+  "file": "assets/places/20_holding-cell.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 21,
+  "name": "Records room",
+  "category": "places",
+  "file": "assets/places/21_records-room.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 22,
+  "name": "Crime scene apartment",
+  "category": "places",
+  "file": "assets/places/22_crime-scene-apartment.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": "red"
+ },
+ {
+  "id": 23,
+  "name": "Rooftop water tanks",
+  "category": "places",
+  "file": "assets/places/23_rooftop-water-tanks.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 24,
+  "name": "Local train platform",
+  "category": "places",
+  "file": "assets/places/24_local-train-platform.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 25,
+  "name": "Detective's office, blinds",
+  "category": "places",
+  "file": "assets/places/25_detective-s-office-blinds.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 26,
+  "name": "Nightclub interior",
+  "category": "places",
+  "file": "assets/places/26_nightclub-interior.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 27,
+  "name": "Alley with evidence marker",
+  "category": "places",
+  "file": "assets/places/27_alley-with-evidence-marker.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": "blue"
+ },
+ {
+  "id": 28,
+  "name": "Title screen skyline",
+  "category": "places",
+  "file": "assets/places/28_title-screen-skyline.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": null
+ },
+ {
+  "id": 29,
+  "name": "Bloody knife",
+  "category": "evidence",
+  "file": "assets/evidence/29_bloody-knife.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": "red"
+ },
+ {
+  "id": 30,
+  "name": "Fingerprint on glass",
+  "category": "evidence",
+  "file": "assets/evidence/30_fingerprint-on-glass.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": "blue"
+ },
+ {
+  "id": 31,
+  "name": "CCTV still",
+  "category": "evidence",
+  "file": "assets/evidence/31_cctv-still.webp",
+  "width": 1216,
+  "height": 912,
+  "accent": null
+ },
+ {
+  "id": 32,
+  "name": "Cracked phone",
+  "category": "evidence",
+  "file": "assets/evidence/32_cracked-phone.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 33,
+  "name": "Torn train ticket",
+  "category": "evidence",
+  "file": "assets/evidence/33_torn-train-ticket.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 34,
+  "name": "Stopped wristwatch",
+  "category": "evidence",
+  "file": "assets/evidence/34_stopped-wristwatch.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 35,
+  "name": "Nightclub matchbook",
+  "category": "evidence",
+  "file": "assets/evidence/35_nightclub-matchbook.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 36,
+  "name": "Revolver",
+  "category": "evidence",
+  "file": "assets/evidence/36_revolver.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 37,
+  "name": "Case file",
+  "category": "evidence",
+  "file": "assets/evidence/37_case-file.webp",
+  "width": 1216,
+  "height": 912,
+  "accent": null
+ },
+ {
+  "id": 38,
+  "name": "Evidence bag",
+  "category": "evidence",
+  "file": "assets/evidence/38_evidence-bag.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": "red"
+ },
+ {
+  "id": 39,
+  "name": "Lipstick cigarette",
+  "category": "evidence",
+  "file": "assets/evidence/39_lipstick-cigarette.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": "red"
+ },
+ {
+  "id": 40,
+  "name": "Ring of keys",
+  "category": "evidence",
+  "file": "assets/evidence/40_ring-of-keys.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 41,
+  "name": "Polaroid",
+  "category": "evidence",
+  "file": "assets/evidence/41_polaroid.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 42,
+  "name": "Crumpled note",
+  "category": "evidence",
+  "file": "assets/evidence/42_crumpled-note.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 43,
+  "name": "Evidence board",
+  "category": "ui",
+  "file": "assets/ui/43_evidence-board.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": "red"
+ },
+ {
+  "id": 44,
+  "name": "Icon: good cop",
+  "category": "ui",
+  "file": "assets/ui/44_icon-good-cop.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 45,
+  "name": "Icon: bad cop",
+  "category": "ui",
+  "file": "assets/ui/45_icon-bad-cop.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 46,
+  "name": "Icon: bluff",
+  "category": "ui",
+  "file": "assets/ui/46_icon-bluff.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 47,
+  "name": "Icon: silence",
+  "category": "ui",
+  "file": "assets/ui/47_icon-silence.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 48,
+  "name": "Stress meter motif",
+  "category": "ui",
+  "file": "assets/ui/48_stress-meter-motif.webp",
+  "width": 1344,
+  "height": 768,
+  "accent": "red"
+ },
+ {
+  "id": 49,
+  "name": "Badge emblem",
+  "category": "ui",
+  "file": "assets/ui/49_badge-emblem.webp",
+  "width": 1024,
+  "height": 1024,
+  "accent": null
+ },
+ {
+  "id": 50,
+  "name": "Confession splash",
+  "category": "ui",
+  "file": "assets/ui/50_confession-splash.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 51,
+  "name": "Suspect state: calm",
+  "category": "characters",
+  "file": "assets/characters/51_suspect-state-calm.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 52,
+  "name": "Suspect state: nervous",
+  "category": "characters",
+  "file": "assets/characters/52_suspect-state-nervous.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ },
+ {
+  "id": 53,
+  "name": "Suspect state: broken",
+  "category": "characters",
+  "file": "assets/characters/53_suspect-state-broken.webp",
+  "width": 912,
+  "height": 1216,
+  "accent": null
+ }
+]
