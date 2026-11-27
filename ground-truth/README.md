@@ -5,6 +5,7 @@ A noir interrogation game set in a rain-soaked, timeless fictional city. The sus
 ## Live Demo
 
 - **Play Live on Google Cloud Run:** https://ground-truth-fkxb2bf5qa-el.a.run.app (`asia-south1`, `gemini-4-neon` medium thinking on Vertex AI, `FirestoreCaseStore`)
+- **Source Repository:** https://github.com/Auenchanters/Google-Gemini-4-sprint
 - **Demo Video:** [Watch the submission demo video](<!-- TODO: paste uploaded demo video URL here -->) *(master and <100 MB web copy built in `pitch/demo/`)*
 
 ## Deployment (Google Cloud Run)

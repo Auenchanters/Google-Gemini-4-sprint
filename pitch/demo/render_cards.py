@@ -544,7 +544,7 @@ h1 {{
   <div class="rule" id="r"></div>
   <div class="links" id="l">
     <div class="url-card"><span>CLOUD RUN</span>{live_url}</div>
-    <div class="repo">github.com/Auenchanters/ground-truth</div>
+    <div class="repo">github.com/Auenchanters/Google-Gemini-4-sprint</div>
   </div>
   <div class="author" id="a">Utkarsh Singh Yadav  ·  Gemini 4 Sprints</div>
 </div>

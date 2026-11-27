@@ -33,7 +33,7 @@ A noir interrogation game in a rain-soaked, timeless city (deliberately **not** 
 
 ## First thing on the day
 
-- [ ] Create a **public** GitHub repo `ground-truth` under the Auenchanters account and push `main` (the local repo already has its first commit; there is no remote yet). Judges need to open it, and CI runs on push.
+- [x] Create a **public** GitHub repo `Google-Gemini-4-sprint` (`https://github.com/Auenchanters/Google-Gemini-4-sprint`) under the Auenchanters account; push `main` after review. Judges need to open it, and CI runs on push.
 
 ## Model
 

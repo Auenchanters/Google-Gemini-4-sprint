@@ -1,8 +1,8 @@
 {
   "master_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\ground-truth-demo.mp4",
-  "master_mb": 32.69,
+  "master_mb": 32.7,
   "light_file": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\ground-truth-demo-light.mp4",
-  "light_mb": 14.01,
+  "light_mb": 14.03,
   "light_under_100mb": true,
   "duration_s": 137.23,
   "duration_in_window_120_150s": true,
@@ -57,8 +57,8 @@
       "dur": 4.366667
     },
     {
-      "start": 126.133333,
-      "dur": 7.133333
+      "start": 126.1,
+      "dur": 7.166667
     }
   ],
   "flash_safety": {

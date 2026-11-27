@@ -1,8 +1,8 @@
 {
   "master_mp4": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\ground-truth-demo.mp4",
-  "master_mb": 32.69,
+  "master_mb": 32.7,
   "light_mp4": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\ground-truth-demo-light.mp4",
-  "light_mb": 14.01,
+  "light_mb": 14.03,
   "proof_mp4": "C:\\Users\\Utkarsh\\Desktop\\Project\\Google Gemini 4 sprint gdg office\\pitch\\demo\\proof_in_motion.mp4",
   "duration_s": 137.23,
   "loudness": {
@@ -17,5 +17,5 @@
     "normalization_type": "dynamic",
     "target_offset": "-0.00"
   },
-  "build_time_s": 382.61
+  "build_time_s": 825.09
 }
