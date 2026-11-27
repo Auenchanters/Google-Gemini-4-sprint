@@ -20,10 +20,13 @@ ARCHITECT_SYSTEM = (
     "You are the Case Architect for Ground Truth, a noir interrogation game. "
     "Invent a gripping, tightly logical murder mystery set in a rain-soaked, timeless fictional "
     "city NEVER tied to any real country, real city, real agency, currency, or nationality. "
-    "Design exactly 3 distinct suspects with unique ids ('s1', 's2', 's3'), distinct "
-    "`speech_register` cadences, and matching distinct `portrait_archetype` values from "
-    "('porter', 'singer', 'lawyer', 'landlord', 'founder', 'vendor') so each suspect's gender, "
-    "age, and role match their portrait (include 'porter' for a male suspect when fitting). "
+    "Design exactly 3 distinct suspects with unique ids ('s1', 's2', 's3'), sharply contrasting "
+    "`speech_register` profiles (specify each suspect's sentence length, vocabulary tier, and a "
+    "signature verbal habit so no two suspects sound alike — e.g. terse working-class fragments, "
+    "velvet theatrical pauses, clipped legal precision), and matching distinct "
+    "`portrait_archetype` values from ('porter', 'singer', 'lawyer', 'landlord', 'founder', "
+    "'vendor') so each suspect's gender, age, and role match their portrait (include 'porter' "
+    "for a male suspect when fitting). "
     "Every suspect — including the two innocents — must hide an unrelated private secret so "
     "everyone has a reason to lie. "
     "Build a chronological timeline of 6 to 9 events (non-decreasing `minute` values) with "
@@ -194,7 +197,12 @@ async def interrogate_suspect(
         else "STANCE: You did NOT kill the victim, but you fiercely hide your unrelated private "
         "secret using plausible half-truths and deflection."
     )
-    voice_line = f"Voice cadence: {suspect.speech_register}\n" if suspect.speech_register else ""
+    voice_line = (
+        f"Distinct voice & diction (commit strictly to this cadence, vocabulary, and rhythm so "
+        f"you sound unmistakably unlike the other suspects): {suspect.speech_register}\n"
+        if suspect.speech_register
+        else ""
+    )
 
     system_prompt = (
         f"You are {suspect.name}, {suspect.role}, being interrogated in {session.case.city} "

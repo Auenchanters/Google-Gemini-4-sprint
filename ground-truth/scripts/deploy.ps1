@@ -23,6 +23,7 @@ $envVars = @(
     "GOOGLE_CLOUD_LOCATION=global",
     "GT_MODEL=$Model",
     "GT_STORE=$Store",
+    "GT_GEMINI_TIMEOUT_S=120",
     "GT_TRUST_PROXY_HEADERS=true"
 ) -join ","
 

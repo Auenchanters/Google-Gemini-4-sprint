@@ -5,36 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Truth — Noir AI Interrogation</title>
   <meta name="description" content="A noir interrogation game where Gemini-powered suspects can lie, because they know what really happened.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#app">Skip to case workspace</a>
   <div id="sr-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <div class="global-tools" aria-label="Sound controls">
-    <button class="btn btn-mini" type="button" id="audio-btn" aria-pressed="false">Rain audio: off</button>
-  </div>
-
   <div id="global-alert" class="global-alert" role="alert" hidden>
-    <span id="global-alert-text" class="type"></span>
-    <button class="btn btn-mini" type="button" id="global-alert-close" aria-label="Dismiss alert">Dismiss</button>
+    <div class="alert-copy">
+      <strong id="global-alert-title">Precinct desk notice</strong>
+      <span id="global-alert-text"></span>
+    </div>
+    <div class="alert-actions">
+      <button class="btn btn-mini btn-primary" type="button" id="global-alert-retry" hidden>Retry</button>
+      <button class="btn btn-mini" type="button" id="global-alert-close" aria-label="Dismiss alert">Dismiss</button>
+    </div>
   </div>
 
   <div id="thinking-bar" class="thinking-bar" role="status" aria-live="polite" hidden>
     <span class="thinking-dot" aria-hidden="true"></span>
-    <span id="thinking-text" class="type">Consulting the precinct dossier…</span>
+    <span id="thinking-text" class="mono">Consulting the precinct dossier…</span>
   </div>
 
   <header class="hud" id="hud" hidden>
-    <span class="case" id="hud-case">Case file</span>
-    <span class="cred" id="cred-wrap" aria-label="Credibility 3 of 3">
-      <span class="lbl">Credibility</span>
-      <span id="cred-pips" aria-hidden="true"></span>
-    </span>
+    <div class="hud-left">
+      <span class="case" id="hud-case">Case file</span>
+      <span class="cred" id="cred-wrap">
+        <span class="lbl mono">Credibility</span>
+        <span id="cred-pips" aria-hidden="true"></span>
+        <span id="cred-sr" class="sr-only">3 of 3</span>
+      </span>
+    </div>
     <nav class="hud-nav" aria-label="Game navigation">
       <button class="btn" type="button" data-go="brief" id="nav-brief">Case file</button>
-      <button class="btn" type="button" data-go="room" id="nav-room">Interrogation room</button>
-      <button class="btn" type="button" data-go="board" id="nav-board">Evidence board <span id="card-count">0</span></button>
+      <button class="btn" type="button" data-go="room" id="nav-room">Interrogation</button>
+      <button class="btn" type="button" data-go="board" id="nav-board">Evidence <span id="card-count" class="badge-num">0</span></button>
       <button class="btn accuse" type="button" id="accuse-btn">Accuse</button>
+      <button class="btn btn-icon" type="button" id="hud-audio-btn" aria-pressed="false" aria-label="Toggle rain audio" title="Toggle rain audio">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3.5L11 4v12l-4.5-4H3V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ico-wave" d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.2a6.5 6.5 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="ico-mute" d="M14 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
     </nav>
   </header>
 
@@ -44,94 +54,143 @@
       <video id="title-video" class="title-video" autoplay muted loop playsinline poster="assets/places/15_interrogation-room.webp" aria-hidden="true">
         <source src="assets/video/room_title.mp4" type="video/mp4">
       </video>
-      <div class="rain-layer" aria-hidden="true"></div>
+      <div class="title-topbar">
+        <button class="btn btn-mini btn-audio" type="button" id="audio-btn" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3.5L11 4v12l-4.5-4H3V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ico-wave" d="M14 7.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="ico-mute" d="M14 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span class="audio-lbl">Rain audio: off</span>
+        </button>
+      </div>
       <div class="title-inner">
-        <p class="stamp">Homicide division · Night shift</p>
         <h1 id="title-heading">Ground Truth</h1>
         <p class="tagline">Three suspects. One hidden timeline. Everyone is lying about something.</p>
-        <button class="btn big" type="button" id="start-btn">Open new case</button>
-        <p id="status" class="status-line" role="status" aria-live="polite">Checking the precinct line…</p>
+        <div class="title-cta-wrap">
+          <button class="btn btn-primary big" type="button" id="start-btn">Open new case</button>
+        </div>
+        <p id="status" class="status-line mono" role="status" aria-live="polite">Checking the precinct line…</p>
       </div>
     </section>
 
     <!-- 2. Briefing -->
     <section id="brief" class="screen" aria-labelledby="brief-heading">
       <div class="paper">
-        <p class="stamp" id="brief-city">Rain-soaked city · Night shift</p>
-        <h2 id="brief-heading">Case dossier</h2>
-        <ol class="loop-guide type" aria-label="How to solve the case">
-          <li><strong>1. Question</strong> suspects to capture claims (stress caps at 60 until lies are proven).</li>
-          <li><strong>2. Pin 2 lies</strong> on the Evidence Board to break the killer's stress cap.</li>
-          <li><strong>3. Accuse</strong> only once the culprit reaches Breaking status.</li>
-        </ol>
-        <div class="victim">
-          <img src="assets/characters/01_detective-full-figure.webp" alt="Detective standing in heavy rain">
+        <div class="brief-head">
           <div>
+            <p class="brief-meta mono" id="brief-city">Rain-soaked city · Night shift</p>
+            <h2 id="brief-heading">Case dossier</h2>
+          </div>
+          <button class="btn btn-primary big brief-go-top" type="button" data-go="room">Into the interrogation room</button>
+        </div>
+
+        <p class="brief-steps mono" aria-label="How to solve the case">
+          <span><strong>1.</strong> Question suspects to record claims</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span><strong>2.</strong> Pin 2 proven lies on the Evidence Board</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span><strong>3.</strong> Accuse once the killer breaks</span>
+        </p>
+
+        <div class="victim">
+          <img src="assets/characters/09_victim-chalk-outline.webp" alt="Crime scene chalk outline on wet floor">
+          <div class="victim-copy">
             <h3 id="brief-victim">Victim</h3>
-            <p class="type" id="brief-setting"></p>
-            <p class="type">Every suspect hides a private secret — including the two innocents. Separate personal lies from the murder timeline.</p>
+            <p class="victim-setting" id="brief-setting"></p>
+            <p class="victim-note">Every suspect hides a private secret — including the two innocents. Separate personal lies from the murder timeline.</p>
           </div>
         </div>
-        <h3>Persons of interest</h3>
+
+        <h3 class="sec-head">Persons of interest</h3>
         <ul class="suspect-row" id="brief-suspects"></ul>
-        <h3>Recovered at the scene</h3>
+
+        <h3 class="sec-head">Recovered at the scene</h3>
         <ul class="clue-row" id="brief-clues"></ul>
-        <button class="btn big" type="button" data-go="room">Into the interrogation room</button>
+
+        <div class="brief-foot">
+          <button class="btn btn-primary big" type="button" data-go="room">Into the interrogation room</button>
+        </div>
       </div>
     </section>
 
     <!-- 3. Interrogation room -->
     <section id="room" class="screen" aria-labelledby="room-heading">
       <h2 id="room-heading" class="sr-only">Interrogation room</h2>
-      <p class="room-cue type">1. Question to gather statements (cap 60) → 2. Pin 2 contradictions on the Evidence Board → 3. Accuse when Breaking</p>
+
       <div class="dispatch-banner" id="dispatch-banner" role="status" aria-live="polite" hidden>
-        <div class="dispatch-main">
+        <div class="dispatch-bar">
+          <span class="dispatch-tag mono" id="dispatch-tag">Dispatch</span>
           <strong id="dispatch-title"></strong>
-          <span id="dispatch-detail" class="type"></span>
-          <em id="dispatch-whisper" class="type"></em>
+          <button class="btn btn-mini dispatch-toggle" type="button" id="dispatch-toggle" aria-expanded="false">Details</button>
         </div>
-        <details id="dispatch-history-wrap" class="dispatch-history" hidden>
-          <summary>All dispatches (<span id="dispatch-count">0</span>)</summary>
-          <ul id="dispatch-history"></ul>
-        </details>
+        <div class="dispatch-body" id="dispatch-body">
+          <p id="dispatch-detail"></p>
+          <p id="dispatch-whisper" class="dispatch-whisper"></p>
+          <details id="dispatch-history-wrap" class="dispatch-history" hidden>
+            <summary class="mono">All dispatches (<span id="dispatch-count">0</span>)</summary>
+            <ul id="dispatch-history"></ul>
+          </details>
+        </div>
       </div>
+
       <div class="room-grid">
         <nav class="suspect-tabs" aria-label="Choose suspect" id="suspect-tabs"></nav>
-        <figure class="stage" id="stage" data-mood="calm">
+
+        <figure class="stage" id="stage" data-mood="calm" data-speaking="false" data-waiting="false">
           <div class="stage-frame">
-            <img id="stage-img" src="assets/characters/51_suspect-state-calm.webp" alt="Suspect portrait">
-            <span class="stage-lamp" aria-hidden="true"></span>
+            <img id="stage-img-a" class="stage-photo is-visible" src="assets/characters/51_suspect-state-calm.webp" alt="Suspect portrait">
+            <img id="stage-img-b" class="stage-photo" src="assets/characters/51_suspect-state-calm.webp" alt="" aria-hidden="true">
+            <span class="stage-key" aria-hidden="true"></span>
+            <span class="stage-rim" aria-hidden="true"></span>
             <span class="stage-vignette" aria-hidden="true"></span>
+            <span class="stage-break-ring" aria-hidden="true"></span>
+            <span class="stage-live-pill mono" id="stage-live-pill" hidden>Listening…</span>
           </div>
-          <figcaption>
-            <strong id="stage-name"></strong>
-            <span id="stage-role" class="type"></span>
-            <div class="stage-metrics type">
+          <figcaption class="stage-plate">
+            <div class="stage-id">
+              <strong id="stage-name"></strong>
+              <span id="stage-role" class="stage-role"></span>
+            </div>
+            <div class="stage-metrics mono">
               <span id="stage-demeanor" class="metric-chip">Guarded</span>
               <span id="stage-lies" class="metric-chip">0/2 lies proven</span>
             </div>
-            <div class="pulse" id="pulse" aria-label="Suspect pulse">
-              <img src="assets/ui/48_stress-meter-motif.webp" alt="">
-              <span id="pulse-label" class="type">Pulse: steady</span>
+            <div class="meter-block" id="pulse">
+              <div class="meter-head mono">
+                <span id="pulse-label">Pulse: steady</span>
+                <span id="cap-label" class="cap-tag">Cap locked</span>
+              </div>
+              <div class="meter-track" role="progressbar" aria-label="Suspect pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" id="stress-meter">
+                <span class="meter-fill" id="meter-fill"></span>
+                <span class="meter-cap-notch" id="meter-cap-notch" title="Stress cap (60) until lies are proven" aria-hidden="true"></span>
+              </div>
+              <div class="ecg-strip" aria-hidden="true">
+                <svg class="ecg-svg" viewBox="0 0 220 26" preserveAspectRatio="none">
+                  <path class="ecg-line" d="M0,14 L38,14 L46,14 L52,5 L58,23 L64,2 L70,20 L75,14 L118,14 L126,14 L132,6 L138,22 L144,3 L150,19 L155,14 L220,14"/>
+                </svg>
+              </div>
             </div>
           </figcaption>
         </figure>
+
         <section class="console" aria-label="Interrogation console">
-          <div class="log-toolbar">
-            <span class="type log-heading" id="log-scope-label">Transcript</span>
-            <button class="btn btn-mini" type="button" id="log-filter-btn" aria-pressed="true">Current suspect only</button>
+          <div class="log-shell">
+            <div class="log-toolbar">
+              <span class="mono log-heading" id="log-scope-label">Transcript</span>
+              <button class="btn btn-mini" type="button" id="log-filter-btn" aria-pressed="true">Current suspect</button>
+            </div>
+            <ol class="log" id="log" aria-live="polite" aria-relevant="additions"></ol>
           </div>
-          <ol class="log" id="log"></ol>
+
           <fieldset class="tactics">
-            <legend>Tactic</legend>
+            <legend class="mono">Tactic</legend>
             <div id="tactics"></div>
-            <p id="tactic-hint" class="tactic-hint type"></p>
+            <p id="tactic-hint" class="tactic-hint"></p>
           </fieldset>
+
           <div class="questions" id="quick-questions" aria-label="Suggested lines of questioning"></div>
+
           <form id="ask-form" class="ask">
             <label for="ask-input" class="sr-only">Ask your own question</label>
             <input id="ask-input" type="text" maxlength="400" placeholder="Ask anything about the crime night…" autocomplete="off">
-            <button class="btn" type="submit" id="ask-submit">Ask</button>
+            <button class="btn btn-primary" type="submit" id="ask-submit">Ask</button>
           </form>
         </section>
       </div>
@@ -140,48 +199,87 @@
     <!-- 4. Evidence board -->
     <section id="board" class="screen" aria-labelledby="board-heading">
       <div class="board-wrap">
-        <h2 id="board-heading">Evidence board</h2>
-        <p class="type hint">Select one suspect statement and one contradicting card (evidence or witness statement), then pin them. Two proven lies break the killer's stress cap.</p>
+        <div class="board-head">
+          <div>
+            <h2 id="board-heading">Evidence board</h2>
+            <p class="hint">Pair one suspect statement with one contradicting card, then pin them. Two proven lies unlock the killer's breaking point.</p>
+          </div>
+          <button class="btn" type="button" data-go="room">Back to room</button>
+        </div>
+
         <div class="board" id="board-cards">
           <svg id="strings" aria-hidden="true"></svg>
+          <div class="board-zone" id="zone-ev">
+            <h3 class="zone-title mono">Scene &amp; witness evidence <span id="ev-count" class="zone-count">0</span></h3>
+            <div class="card-grid" id="board-ev"></div>
+          </div>
+          <div class="board-zone" id="zone-st">
+            <h3 class="zone-title mono">Suspect statements <span id="st-count" class="zone-count">0</span></h3>
+            <div class="card-grid" id="board-st"></div>
+            <p class="zone-empty" id="st-empty" hidden>No claims logged yet. Question suspects in the Interrogation Room to pin statements here.</p>
+          </div>
         </div>
-        <div class="board-bar">
-          <button class="btn big" type="button" id="pin-btn" disabled>Pin contradiction</button>
-          <p id="verdict" class="verdict type" role="status" aria-live="polite"></p>
-        </div>
+
         <section class="proven-section" id="proven-section" aria-labelledby="proven-heading" hidden>
-          <h3 id="proven-heading">Proven contradictions</h3>
-          <ol id="proven-list" class="proven-list type"></ol>
+          <h3 id="proven-heading" class="sec-head">Proven contradictions</h3>
+          <ol id="proven-list" class="proven-list"></ol>
         </section>
+      </div>
+
+      <div class="board-bar" id="board-bar">
+        <div class="board-bar-inner">
+          <div class="pin-controls">
+            <div class="pin-slots mono" id="pin-slots" aria-live="polite">Select 2 cards to test</div>
+            <div class="pin-actions">
+              <button class="btn btn-mini" type="button" id="clear-pin-btn" hidden>Clear</button>
+              <button class="btn btn-primary big" type="button" id="pin-btn" disabled>Pin contradiction</button>
+            </div>
+          </div>
+          <div id="verdict" class="verdict" role="status" aria-live="polite" hidden></div>
+        </div>
       </div>
     </section>
 
     <!-- 5. Ending -->
     <section id="end" class="screen" aria-labelledby="end-heading">
       <div class="end-inner">
-        <img id="end-img" src="assets/ui/50_confession-splash.webp" alt="">
+        <aside class="end-visual">
+          <div class="end-art-wrap">
+            <img id="end-img" src="assets/ui/50_confession-splash.webp" alt="">
+          </div>
+          <dl class="scorecard mono" id="end-scorecard" aria-label="Case scorecard"></dl>
+          <div class="end-actions">
+            <button class="btn btn-primary big" type="button" id="restart-btn">Open another case</button>
+            <button class="btn" type="button" id="review-board-btn">Inspect evidence board</button>
+          </div>
+        </aside>
         <div class="end-text">
-          <p class="stamp" id="end-stamp"></p>
+          <p class="end-stamp mono" id="end-stamp"></p>
           <h2 id="end-heading"></h2>
-          <p class="type end-reaction" id="end-reaction" hidden></p>
-          <p class="type" id="end-body"></p>
-          <dl class="scorecard type" id="end-scorecard" aria-label="Case scorecard"></dl>
-          <h3>What really happened</h3>
-          <ol class="timeline type" id="timeline"></ol>
-          <h3>Hidden secrets</h3>
-          <ul class="secrets type" id="secrets-list"></ul>
-          <button class="btn big" type="button" id="restart-btn">Open another case</button>
+          <p class="end-reaction" id="end-reaction" hidden></p>
+          <p class="end-body" id="end-body"></p>
+          <h3 class="sec-head">What really happened</h3>
+          <ol class="timeline" id="timeline"></ol>
+          <h3 class="sec-head">Hidden secrets</h3>
+          <ul class="secrets" id="secrets-list"></ul>
         </div>
       </div>
     </section>
   </main>
 
   <dialog id="accuse-dlg" aria-labelledby="accuse-heading">
-    <form method="dialog">
-      <h2 id="accuse-heading">Who is the killer?</h2>
-      <p class="type">You get one accusation. Without at least two proven lies pushing the culprit past breaking point, nobody confesses.</p>
+    <form method="dialog" id="accuse-form">
+      <div class="dlg-head">
+        <h2 id="accuse-heading">Who is the killer?</h2>
+        <button class="btn btn-mini" type="submit" value="cancel" aria-label="Close accusation dialog">Close</button>
+      </div>
+      <p class="dlg-copy">You get one accusation. Select a suspect, then confirm. Without at least two proven lies pushing the culprit to Breaking point, nobody confesses.</p>
       <div id="accuse-opts" class="accuse-opts"></div>
-      <button class="btn" type="submit" value="cancel">Not yet</button>
+      <p id="accuse-warn" class="accuse-warn mono" role="status" aria-live="polite" hidden></p>
+      <div class="dlg-actions">
+        <button class="btn" type="submit" value="cancel">Not yet</button>
+        <button class="btn btn-primary" type="button" id="accuse-confirm" disabled>Confirm accusation</button>
+      </div>
     </form>
   </dialog>
 
