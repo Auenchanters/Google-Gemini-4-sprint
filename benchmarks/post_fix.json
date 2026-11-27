@@ -1,0 +1,280 @@
+{
+  "label": "post_fix",
+  "timestamp": "2026-11-27T15:41:00",
+  "pillars": {
+    "backend_quality": {
+      "score": 100.0,
+      "checks": {
+        "ruff_format": {
+          "passed": true,
+          "duration_ms": 121.9,
+          "stdout_tail": "14 files already formatted",
+          "stderr_tail": "warning: `VIRTUAL_ENV=C:\\Users\\Utkarsh\\AppData\\Local\\uv\\cache\\builds-v0\\.tmpnMn9DQ` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+        },
+        "ruff_check": {
+          "passed": true,
+          "duration_ms": 103.8,
+          "stdout_tail": "All checks passed!",
+          "stderr_tail": "warning: `VIRTUAL_ENV=C:\\Users\\Utkarsh\\AppData\\Local\\uv\\cache\\builds-v0\\.tmpnMn9DQ` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+        },
+        "mypy_strict": {
+          "passed": true,
+          "duration_ms": 2065.5,
+          "stdout_tail": "Success: no issues found in 8 source files",
+          "stderr_tail": "warning: `VIRTUAL_ENV=C:\\Users\\Utkarsh\\AppData\\Local\\uv\\cache\\builds-v0\\.tmpnMn9DQ` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+        },
+        "pytest_cov": {
+          "passed": true,
+          "duration_ms": 6337.3,
+          "stdout_tail": "--------------------------------------------------------------------------\nsrc\\ground_truth\\__init__.py       0      0      0      0   100%\nsrc\\ground_truth\\config.py        11      0      0      0   100%\nsrc\\ground_truth\\gemini.py        18      0      2      0   100%\nsrc\\ground_truth\\main.py          22      0      0      0   100%\nsrc\\ground_truth\\models.py        39      0      4      0   100%\n--------------------------------------------------------------------------\nTOTAL                             90      0      6      0   100%\nRequired test coverage of 80% reached. Total coverage: 100.00%\n18 passed in 3.81s",
+          "stderr_tail": "warning: `VIRTUAL_ENV=C:\\Users\\Utkarsh\\AppData\\Local\\uv\\cache\\builds-v0\\.tmpnMn9DQ` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead",
+          "coverage_pct": 100.0,
+          "tests_passed": 18
+        }
+      }
+    },
+    "backend_runtime_invariants": {
+      "cold_start_ms": 1.46,
+      "healthz_latency_ms": {
+        "p50": 7.23,
+        "p95": 11.589,
+        "p99": 26.59,
+        "throughput_rps": 125.0
+      },
+      "index_p50_ms": 9.549,
+      "missing_security_headers": [],
+      "traversal_codes": {
+        "/../pyproject.toml": 404,
+        "/..%2fpyproject.toml": 404,
+        "/assets/../../config.py": 404,
+        "/.env": 404
+      },
+      "traversal_safe": true,
+      "invariants": {
+        "empty_gt_model_fallback": true,
+        "whitespace_api_key_none": true,
+        "culprit_id_must_match_suspect": true,
+        "unique_suspect_ids": true,
+        "non_empty_case_fields": true,
+        "meter_bounds_enforced": true
+      },
+      "score": 100.0
+    },
+    "art_2d_assets": {
+      "score": 100.0,
+      "asset_count": 53,
+      "total_mb": 9.99,
+      "missing": [],
+      "dim_mismatches": [],
+      "color_violations": []
+    },
+    "prototype_logic_and_refs": {
+      "score": 100.0,
+      "missing_refs": [],
+      "films_media": {
+        "film_intro.mp4": {
+          "duration_s": 40.0,
+          "size_mb": 12.45,
+          "resolution": "1280x720",
+          "has_audio": true
+        },
+        "film_mid.mp4": {
+          "duration_s": 10.0,
+          "size_mb": 1.14,
+          "resolution": "1280x720",
+          "has_audio": true
+        },
+        "film_win.mp4": {
+          "duration_s": 15.0,
+          "size_mb": 8.64,
+          "resolution": "1280x720",
+          "has_audio": true
+        },
+        "film_loss.mp4": {
+          "duration_s": 11.0,
+          "size_mb": 4.84,
+          "resolution": "1280x720",
+          "has_audio": true
+        },
+        "title_rain.mp4": {
+          "duration_s": 5.0,
+          "size_mb": 2.29,
+          "resolution": "1280x720",
+          "has_audio": false
+        }
+      },
+      "behavioral_eval": {
+        "win_path_works": true,
+        "win_final_stress": 124,
+        "gibberish_does_not_farm_stress": true,
+        "mid_cutscene_guarded_after_gameover": true,
+        "ask_blocked_after_gameover": true,
+        "cutscene_escape_on_document": true,
+        "cutscene_autoplay_muted_fallback": true,
+        "cutscene_video_buffer_cleanup": true,
+        "title_video_pauses_offscreen": true
+      }
+    },
+    "characters_3d": {
+      "score": 95.7,
+      "avg_grayscale_score": 98.8,
+      "avg_liveliness_score": 95.6,
+      "shots": {
+        "room_leon": {
+          "composite_score": 100.0,
+          "frames_sampled": 36,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 3.317,
+          "p95_roi_motion": 18.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 32.0,
+          "eye_temporal_std": 9.33,
+          "exposure_score": 100.0,
+          "pct_clipped_white": 0.0,
+          "face_luma_mean": 69.9,
+          "face_contrast_std": 54.4
+        },
+        "room_vera": {
+          "composite_score": 100.0,
+          "frames_sampled": 24,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 4.641,
+          "p95_roi_motion": 26.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 45.0,
+          "eye_temporal_std": 11.77,
+          "exposure_score": 100.0,
+          "pct_clipped_white": 0.0,
+          "face_luma_mean": 64.2,
+          "face_contrast_std": 50.2
+        },
+        "room_ada": {
+          "composite_score": 100.0,
+          "frames_sampled": 24,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 4.459,
+          "p95_roi_motion": 21.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 58.0,
+          "eye_temporal_std": 15.02,
+          "exposure_score": 100.0,
+          "pct_clipped_white": 0.0,
+          "face_luma_mean": 82.4,
+          "face_contrast_std": 73.2
+        },
+        "room_leon_broken": {
+          "composite_score": 100.0,
+          "frames_sampled": 42,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 13.371,
+          "p95_roi_motion": 79.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 81.0,
+          "eye_temporal_std": 14.2,
+          "exposure_score": 100.0,
+          "pct_clipped_white": 0.0,
+          "face_luma_mean": 77.5,
+          "face_contrast_std": 56.8
+        },
+        "room_title": {
+          "composite_score": 77.2,
+          "frames_sampled": 24,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 60.8,
+          "mean_roi_motion": 1.642,
+          "p95_roi_motion": 4.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 29.0,
+          "eye_temporal_std": 9.75,
+          "exposure_score": 44.9,
+          "pct_clipped_white": 0.007,
+          "face_luma_mean": 37.5,
+          "face_contrast_std": 18.9
+        },
+        "lobby": {
+          "composite_score": 100.0,
+          "frames_sampled": 36,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 3.548,
+          "p95_roi_motion": 16.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 59.0,
+          "eye_temporal_std": 25.92,
+          "exposure_score": 100.0,
+          "pct_clipped_white": 0.018,
+          "face_luma_mean": 74.3,
+          "face_contrast_std": 43.3
+        },
+        "lobby_leon": {
+          "composite_score": 90.6,
+          "frames_sampled": 30,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.07,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 3.38,
+          "p95_roi_motion": 12.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 23.0,
+          "eye_temporal_std": 10.32,
+          "exposure_score": 53.1,
+          "pct_clipped_white": 0.0,
+          "face_luma_mean": 103.3,
+          "face_contrast_std": 22.3
+        },
+        "street_detective": {
+          "composite_score": 100.0,
+          "frames_sampled": 36,
+          "grayscale_score": 100.0,
+          "color_violation_pct": 0.0,
+          "avg_mean_chroma": 0.0,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 18.518,
+          "p95_roi_motion": 108.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 167.0,
+          "eye_temporal_std": 32.84,
+          "exposure_score": 100.0,
+          "pct_clipped_white": 0.002,
+          "face_luma_mean": 58.5,
+          "face_contrast_std": 63.2
+        },
+        "apt9b": {
+          "composite_score": 93.8,
+          "frames_sampled": 48,
+          "grayscale_score": 88.8,
+          "color_violation_pct": 0.32,
+          "avg_mean_chroma": 0.41,
+          "liveliness_score": 100.0,
+          "mean_roi_motion": 5.332,
+          "p95_roi_motion": 24.0,
+          "eye_activity_score": 100.0,
+          "eye_peak_delta": 57.0,
+          "eye_temporal_std": 29.5,
+          "exposure_score": 88.4,
+          "pct_clipped_white": 0.093,
+          "face_luma_mean": 68.7,
+          "face_contrast_std": 37.1
+        }
+      }
+    }
+  },
+  "overall_score": 99.1
+}
