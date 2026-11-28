@@ -1,5 +1,7 @@
-// Ground Truth — Live multi-agent noir interrogation game client.
+// Ground Truth — Live multi-agent noir interrogation game client (Studio v2).
 // Pure DOM API construction; strictly communicates with /api/cases/* endpoints.
+// Features: Web Audio subway-pass & room-tone soundscape (ZERO rain static), Emil Kowalski
+// GPU-only motion, ambient rain-on-glass canvas, typewriter replies, and Studio <video> cutscenes.
 
 const TACTICS = [
   {
@@ -34,12 +36,38 @@ const PORTRAIT_STATES = [
   "assets/characters/53_suspect-state-broken.webp",
 ];
 
-// Stock evidence images that carry baked red blood/lipstick so blue/neutral clues never clash.
 const RED_BAKED_ASSETS = new Set([
   "assets/evidence/29_bloody-knife.webp",
   "assets/evidence/38_evidence-bag.webp",
   "assets/evidence/39_lipstick-cigarette.webp",
 ]);
+
+const CUTSCENES = {
+  intro: {
+    src: "assets/video/intro.mp4",
+    poster: "assets/video/intro_poster.jpg",
+    tag: "Act I · The Crime Night",
+    caption: "Midnight in a rain-soaked city. Three suspects. One hidden timeline.",
+  },
+  twist: {
+    src: "assets/video/twist.mp4",
+    poster: "assets/video/twist_poster.jpg",
+    tag: "Precinct Dispatch",
+    caption: "Beneath the room, a train shakes the lamp — fresh evidence just arrived.",
+  },
+  confession: {
+    src: "assets/video/confession.mp4",
+    poster: "assets/video/confession_poster.jpg",
+    tag: "Case Closed",
+    caption: "Cornered by proven lies, the alibi collapses under the steel lamp.",
+  },
+  wrong_suspect: {
+    src: "assets/video/wrong_suspect.mp4",
+    poster: "assets/video/wrong_suspect_poster.jpg",
+    tag: "Case Gone Cold",
+    caption: "The wrong accusation walks the culprit back into the rain.",
+  },
+};
 
 for (const src of PORTRAIT_STATES) {
   const preload = new Image();
@@ -59,9 +87,16 @@ const state = {
   busy: false,
   pollTimer: null,
   speakTimer: null,
+  typeTimer: null,
+  subwayTimer: null,
+  subwayVisualTimer: null,
   audioCtx: null,
-  rainGain: null,
+  masterGain: null,
+  roomGain: null,
   audioOn: false,
+  introPlayed: false,
+  cutsceneActive: false,
+  cutsceneCleanup: null,
   boardObserver: null,
   activePortraitSlot: "a",
   activePortraitSrc: PORTRAIT_STATES[0],
@@ -69,6 +104,8 @@ const state = {
   prevCredibility: 3,
   prevTranscriptLen: 0,
   prevProvenCount: 0,
+  prevDispatchCount: 0,
+  prevStressBySuspect: {},
   lastRetryAction: null,
 };
 
@@ -76,7 +113,9 @@ const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 let reduceMotion = motionQuery?.matches ?? false;
 motionQuery?.addEventListener?.("change", (ev) => {
   reduceMotion = ev.matches;
-  syncTitleVideo($("#title")?.classList.contains("active") ? "title" : "other");
+  const activeId = document.querySelector(".screen.active")?.id || "title";
+  syncBackgroundVideos(activeId);
+  syncAmbientRainCanvas();
 });
 
 const $ = (sel) => document.querySelector(sel);
@@ -188,21 +227,11 @@ function syncBusyControls() {
       ? "Waiting…"
       : (silent ? "Hold silence" : "Ask");
   }
-  document.querySelectorAll("[data-go]").forEach((b) => {
-    b.disabled = locked;
-  });
-  document.querySelectorAll("#quick-questions button").forEach((b) => {
-    b.disabled = locked || !active;
-  });
-  document.querySelectorAll("#suspect-tabs button").forEach((b) => {
-    b.disabled = locked;
-  });
-  document.querySelectorAll("#tactics input").forEach((inp) => {
-    inp.disabled = locked || !active;
-  });
-  document.querySelectorAll("#board-cards .card").forEach((c) => {
-    c.disabled = locked || !active;
-  });
+  document.querySelectorAll("[data-go]").forEach((b) => { b.disabled = locked; });
+  document.querySelectorAll("#quick-questions button").forEach((b) => { b.disabled = locked || !active; });
+  document.querySelectorAll("#suspect-tabs button").forEach((b) => { b.disabled = locked; });
+  document.querySelectorAll("#tactics input").forEach((inp) => { inp.disabled = locked || !active; });
+  document.querySelectorAll("#board-cards .card").forEach((c) => { c.disabled = locked || !active; });
   updatePinActionBar();
 }
 
@@ -223,79 +252,305 @@ function setBusy(busy, label = "") {
   syncBusyControls();
 }
 
-// ---------- Seamless Procedural Web Audio Noir Rain Soundscape ----------
-function buildCrossfadedRainBuffer(ctx) {
-  const durationSec = 3;
-  const length = ctx.sampleRate * durationSec;
-  const fade = Math.floor(ctx.sampleRate * 0.25);
-  const raw = new Float32Array(length + fade);
-  let last = 0;
+// ---------- Subway Motif & Quiet Precinct Room Tone (Web Audio, ZERO rain static) ----------
+function ensureAudioGraph() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (state.audioCtx) return state.audioCtx;
+
+  const ctx = new Ctx();
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.connect(ctx.destination);
+
+  // 1. Quiet dark concrete room tone: ultra-soft low-passed air (35-135 Hz) + faint 60 Hz ballast hum
+  const roomGain = ctx.createGain();
+  roomGain.gain.value = 0.042;
+  roomGain.connect(master);
+
+  const dur = 4;
+  const len = ctx.sampleRate * dur;
+  const fadeN = Math.floor(ctx.sampleRate * 0.35);
+  const raw = new Float32Array(len + fadeN);
+  let lp1 = 0;
+  let lp2 = 0;
   for (let i = 0; i < raw.length; i++) {
     const w = Math.random() * 2 - 1;
-    last = (last + 0.04 * w) / 1.04;
-    raw[i] = last * 2.2;
+    // Double low-pass integrator -> smooth deep air, zero static hiss
+    lp1 = lp1 * 0.965 + w * 0.035;
+    lp2 = lp2 * 0.965 + lp1 * 0.035;
+    raw[i] = lp2 * 9.0;
   }
-  const buf = ctx.createBuffer(1, length, ctx.sampleRate);
-  const out = buf.getChannelData(0);
-  for (let i = 0; i < length; i++) out[i] = raw[i];
-  for (let i = 0; i < fade; i++) {
-    const t = i / fade;
-    out[i] = raw[i] * t + raw[length + i] * (1 - t);
+  const airBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = airBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = raw[i];
+  for (let i = 0; i < fadeN; i++) {
+    const k = i / fadeN;
+    ch[i] = raw[i] * k + raw[len + i] * (1 - k);
   }
-  return buf;
+  const airSrc = ctx.createBufferSource();
+  airSrc.buffer = airBuf;
+  airSrc.loop = true;
+  const airLP = ctx.createBiquadFilter();
+  airLP.type = "lowpass";
+  airLP.frequency.value = 135;
+  airLP.Q.value = 0.7;
+  const airHP = ctx.createBiquadFilter();
+  airHP.type = "highpass";
+  airHP.frequency.value = 34;
+  airSrc.connect(airHP).connect(airLP).connect(roomGain);
+  airSrc.start();
+
+  // Subtle 60 Hz + 120 Hz overhead fixture transformer hum
+  const hum1 = ctx.createOscillator();
+  hum1.type = "sine";
+  hum1.frequency.value = 58.5;
+  const hum2 = ctx.createOscillator();
+  hum2.type = "sine";
+  hum2.frequency.value = 117.0;
+  const humGain = ctx.createGain();
+  humGain.gain.value = 0.065;
+  hum1.connect(humGain);
+  hum2.connect(humGain);
+  humGain.connect(roomGain);
+  hum1.start();
+  hum2.start();
+
+  state.audioCtx = ctx;
+  state.masterGain = master;
+  state.roomGain = roomGain;
+  return ctx;
+}
+
+function triggerLampSubwaySway() {
+  const room = $("#room");
+  if (!room || reduceMotion) return;
+  room.classList.remove("is-subway-passing");
+  requestAnimationFrame(() => {
+    room.classList.add("is-subway-passing");
+    clearTimeout(state.subwayVisualTimer);
+    state.subwayVisualTimer = setTimeout(() => {
+      room.classList.remove("is-subway-passing");
+    }, 4500);
+  });
+}
+
+function playSubwayPass() {
+  // Always sway the lamp visually when a train passes beneath the precinct
+  triggerLampSubwaySway();
+  if (!state.audioOn || !state.audioCtx || !state.masterGain) return;
+
+  const ctx = state.audioCtx;
+  const now = ctx.currentTime + 0.04;
+  const dur = 6.2;
+  const peakT = now + dur * 0.52;
+
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(0.0001, now);
+  bus.gain.exponentialRampToValueAtTime(0.26, peakT);
+  bus.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+  // Subtle stereo pan L -> R (or R -> L)
+  let dest = state.masterGain;
+  if (typeof ctx.createStereoPanner === "function") {
+    const pan = ctx.createStereoPanner();
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    pan.pan.setValueAtTime(-0.65 * dir, now);
+    pan.pan.linearRampToValueAtTime(0.65 * dir, now + dur);
+    bus.connect(pan).connect(state.masterGain);
+    dest = pan;
+  } else {
+    bus.connect(dest);
+  }
+
+  // 1. Deep tunnel sub-rumble (smooth brown noise through resonant low-pass + sub sine Doppler)
+  const nLen = Math.floor(ctx.sampleRate * dur);
+  const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+  const nd = nBuf.getChannelData(0);
+  let acc = 0;
+  for (let i = 0; i < nLen; i++) {
+    acc = (acc + 0.032 * (Math.random() * 2 - 1)) / 1.032;
+    nd[i] = acc * 2.4;
+  }
+  const rumbleSrc = ctx.createBufferSource();
+  rumbleSrc.buffer = nBuf;
+  const rumbleFilter = ctx.createBiquadFilter();
+  rumbleFilter.type = "bandpass";
+  rumbleFilter.Q.value = 1.1;
+  rumbleFilter.frequency.setValueAtTime(68, now);
+  rumbleFilter.frequency.exponentialRampToValueAtTime(195, peakT - 0.15);
+  rumbleFilter.frequency.exponentialRampToValueAtTime(52, now + dur);
+  rumbleSrc.connect(rumbleFilter).connect(bus);
+  rumbleSrc.start(now);
+  rumbleSrc.stop(now + dur + 0.05);
+
+  // 2. Doppler traction motor hum (glides down in pitch as the train passes)
+  const motor = ctx.createOscillator();
+  motor.type = "triangle";
+  motor.frequency.setValueAtTime(74, now);
+  motor.frequency.linearRampToValueAtTime(84, peakT - 0.25);
+  motor.frequency.exponentialRampToValueAtTime(49, now + dur);
+  const motorLP = ctx.createBiquadFilter();
+  motorLP.type = "lowpass";
+  motorLP.frequency.value = 160;
+  const motorGain = ctx.createGain();
+  motorGain.gain.value = 0.22;
+  motor.connect(motorLP).connect(motorGain).connect(bus);
+  motor.start(now);
+  motor.stop(now + dur + 0.05);
+
+  // 3. Rhythmic steel rail-joint double clacks ("da-dum ... da-dum")
+  let ct = 0.65;
+  while (ct < dur - 0.7) {
+    const u = ct / dur;
+    const step = 0.31 - 0.10 * Math.exp(-(((u - 0.52) / 0.24) ** 2));
+    const locAmt = 0.06 + 0.22 * Math.sin(Math.PI * u);
+    for (const [off, f0] of [[0, 235], [0.075, 192]]) {
+      const t0 = now + ct + off;
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(f0, t0);
+      osc.frequency.exponentialRampToValueAtTime(72, t0 + 0.042);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(locAmt, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.048);
+      osc.connect(g).connect(bus);
+      osc.start(t0);
+      osc.stop(t0 + 0.055);
+    }
+    ct += step;
+  }
+
+  // 4. Short distant metallic flange brake squeal on deceleration
+  if (Math.random() < 0.75) {
+    const sq0 = now + dur * 0.63;
+    const sqDur = 1.15;
+    const sq = ctx.createOscillator();
+    sq.type = "sine";
+    sq.frequency.setValueAtTime(2420, sq0);
+    sq.frequency.exponentialRampToValueAtTime(1980, sq0 + sqDur);
+    const sqG = ctx.createGain();
+    sqG.gain.setValueAtTime(0.0001, sq0);
+    sqG.gain.linearRampToValueAtTime(0.022, sq0 + sqDur * 0.4);
+    sqG.gain.exponentialRampToValueAtTime(0.0001, sq0 + sqDur);
+    sq.connect(sqG).connect(bus);
+    sq.start(sq0);
+    sq.stop(sq0 + sqDur + 0.04);
+  }
+}
+
+function scheduleNextSubway(firstShort = false) {
+  clearTimeout(state.subwayTimer);
+  // Randomized 40 to 120 seconds between passing trains (first trigger sooner so player experiences it)
+  const delayMs = firstShort
+    ? 9000 + Math.random() * 7000
+    : (40 + Math.random() * 80) * 1000;
+  state.subwayTimer = setTimeout(() => {
+    if (!state.cutsceneActive) playSubwayPass();
+    scheduleNextSubway(false);
+  }, delayMs);
+}
+
+// Crisp small UI tactile sounds (only audible when player turns Sound on)
+function playUiSound(kind) {
+  if (!state.audioOn || !state.audioCtx || !state.masterGain) return;
+  const ctx = state.audioCtx;
+  const now = ctx.currentTime;
+
+  if (kind === "tick") {
+    const osc = ctx.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(2400 + Math.random() * 550, now);
+    const f = ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = 2600;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.032, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+    osc.connect(f).connect(g).connect(state.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.02);
+  } else if (kind === "pin") {
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.11, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(g).connect(state.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  } else if (kind === "stamp") {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(148, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(g).connect(state.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.20);
+  } else if (kind === "dispatch") {
+    for (const [off, freq] of [[0, 440], [0.09, 587.3]]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + off);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + off);
+      g.gain.linearRampToValueAtTime(0.075, now + off + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.42);
+      osc.connect(g).connect(state.masterGain);
+      osc.start(now + off);
+      osc.stop(now + off + 0.45);
+    }
+  }
 }
 
 function syncAudioButtons() {
   const titleBtn = $("#audio-btn");
   const hudBtn = $("#hud-audio-btn");
+  const cutBtn = $("#cutscene-sound-btn");
   if (titleBtn) {
     titleBtn.setAttribute("aria-pressed", String(state.audioOn));
     const lbl = titleBtn.querySelector(".audio-lbl");
-    if (lbl) lbl.textContent = state.audioOn ? "Rain audio: on" : "Rain audio: off";
+    if (lbl) lbl.textContent = state.audioOn ? "Sound: on" : "Sound: off";
   }
   if (hudBtn) {
     hudBtn.setAttribute("aria-pressed", String(state.audioOn));
-    hudBtn.setAttribute("aria-label", state.audioOn ? "Mute rain audio" : "Play rain audio");
-    hudBtn.title = state.audioOn ? "Rain audio: on" : "Rain audio: off";
+    hudBtn.setAttribute("aria-label", state.audioOn ? "Mute sound" : "Enable sound");
+    hudBtn.title = state.audioOn ? "Sound: on" : "Sound: off";
+  }
+  if (cutBtn) {
+    cutBtn.setAttribute("aria-pressed", String(state.audioOn));
+    cutBtn.textContent = state.audioOn ? "Sound: on" : "Sound: off";
+  }
+  const cutVid = $("#cutscene-video");
+  if (cutVid && state.cutsceneActive) {
+    cutVid.muted = !state.audioOn;
   }
 }
 
-function toggleRainAudio() {
+function toggleSound() {
   if (!state.audioOn) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!state.audioCtx) {
-      const ctx = new Ctx();
-      const src = ctx.createBufferSource();
-      src.buffer = buildCrossfadedRainBuffer(ctx);
-      src.loop = true;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = 1050;
-      filter.Q.value = 0.7;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.075, ctx.currentTime + 0.25);
-      src.connect(filter).connect(gain).connect(ctx.destination);
-      src.start();
-      state.audioCtx = ctx;
-      state.rainGain = gain;
-    } else {
-      state.audioCtx.resume?.();
-      if (state.rainGain) {
-        const now = state.audioCtx.currentTime;
-        state.rainGain.gain.cancelScheduledValues(now);
-        state.rainGain.gain.setValueAtTime(Math.max(0.0001, state.rainGain.gain.value), now);
-        state.rainGain.gain.linearRampToValueAtTime(0.075, now + 0.22);
-      }
+    const ctx = ensureAudioGraph();
+    if (!ctx) return;
+    ctx.resume?.();
+    if (state.masterGain) {
+      const now = ctx.currentTime;
+      state.masterGain.gain.cancelScheduledValues(now);
+      state.masterGain.gain.setValueAtTime(Math.max(0.0001, state.masterGain.gain.value), now);
+      state.masterGain.gain.linearRampToValueAtTime(1.0, now + 0.25);
     }
     state.audioOn = true;
+    scheduleNextSubway(true);
   } else {
-    if (state.rainGain && state.audioCtx) {
+    if (state.masterGain && state.audioCtx) {
       const now = state.audioCtx.currentTime;
-      state.rainGain.gain.cancelScheduledValues(now);
-      state.rainGain.gain.setValueAtTime(state.rainGain.gain.value, now);
-      state.rainGain.gain.linearRampToValueAtTime(0.0001, now + 0.18);
+      state.masterGain.gain.cancelScheduledValues(now);
+      state.masterGain.gain.setValueAtTime(state.masterGain.gain.value, now);
+      state.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.18);
       setTimeout(() => {
         if (!state.audioOn) state.audioCtx?.suspend?.();
       }, 210);
@@ -303,6 +558,174 @@ function toggleRainAudio() {
     state.audioOn = false;
   }
   syncAudioButtons();
+}
+
+// ---------- Subtle Rain-on-Glass Condensation Canvas (GPU-friendly, zero white static lines) ----------
+let rainAnimId = null;
+function syncAmbientRainCanvas() {
+  const canvas = $("#ambient-rain-canvas");
+  if (!canvas) return;
+  if (rainAnimId) {
+    cancelAnimationFrame(rainAnimId);
+    rainAnimId = null;
+  }
+  if (reduceMotion) {
+    const ctx = canvas.getContext("2d");
+    ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+
+  const drops = Array.from({ length: 34 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 1.0 + Math.random() * 1.9,
+    vy: 0.25 + Math.random() * 0.75,
+    pause: Math.random() * 140,
+    trail: 18 + Math.random() * 44,
+    alpha: 0.08 + Math.random() * 0.14,
+  }));
+
+  const tickRain = () => {
+    if (reduceMotion) return;
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) resize();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const d of drops) {
+      if (d.pause > 0) {
+        d.pause -= 1;
+      } else {
+        d.y += d.vy;
+        d.x += Math.sin(d.y * 0.025) * 0.16;
+        if (Math.random() < 0.008) d.pause = 20 + Math.random() * 70;
+      }
+      if (d.y - d.trail > canvas.height) {
+        d.y = -10;
+        d.x = Math.random() * canvas.width;
+      }
+      const grad = ctx.createLinearGradient(d.x, d.y - d.trail, d.x, d.y);
+      grad.addColorStop(0, "rgba(234, 234, 229, 0)");
+      grad.addColorStop(1, `rgba(234, 234, 229, ${d.alpha})`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = d.r * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y - d.trail);
+      ctx.lineTo(d.x, d.y);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(247, 247, 245, ${d.alpha * 1.45})`;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    rainAnimId = requestAnimationFrame(tickRain);
+  };
+  rainAnimId = requestAnimationFrame(tickRain);
+}
+
+// ---------- Studio In-Game Cutscene Player (<video> + Skip + Esc + Poster + Reduced Motion) ----------
+function playCutscene(name, onDone) {
+  const spec = CUTSCENES[name];
+  const overlay = $("#cutscene-overlay");
+  const vid = $("#cutscene-video");
+  const still = $("#cutscene-still");
+  const tagEl = $("#cutscene-tag");
+  const capEl = $("#cutscene-caption");
+  const skipBtn = $("#cutscene-skip");
+
+  if (!spec || !overlay || !vid || !skipBtn) {
+    onDone?.();
+    return;
+  }
+
+  // Clean up any prior cutscene
+  state.cutsceneCleanup?.();
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    state.cutsceneActive = false;
+    state.cutsceneCleanup = null;
+    document.removeEventListener("keydown", onKey);
+    skipBtn.removeEventListener("click", finish);
+    vid.pause();
+    vid.onended = null;
+    vid.onerror = null;
+    overlay.classList.add("is-exiting");
+    setTimeout(() => {
+      overlay.hidden = true;
+      overlay.classList.remove("is-exiting");
+      vid.removeAttribute("src");
+      vid.load();
+      onDone?.();
+    }, reduceMotion ? 40 : 240);
+  };
+
+  const onKey = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      finish();
+    }
+  };
+
+  state.cutsceneActive = true;
+  state.cutsceneCleanup = () => {
+    document.removeEventListener("keydown", onKey);
+    skipBtn.removeEventListener("click", finish);
+    vid.pause();
+  };
+
+  if (tagEl) tagEl.textContent = spec.tag;
+  if (capEl) capEl.textContent = spec.caption;
+  syncAudioButtons();
+  overlay.classList.remove("is-exiting");
+  overlay.hidden = false;
+
+  document.addEventListener("keydown", onKey);
+  skipBtn.addEventListener("click", finish);
+  skipBtn.focus({ preventScroll: true });
+
+  // Under prefers-reduced-motion: show static poster still in place of film!
+  if (reduceMotion) {
+    vid.hidden = true;
+    if (still) {
+      still.src = spec.poster;
+      still.alt = spec.caption;
+      still.hidden = false;
+    }
+    const autoTimer = setTimeout(finish, 3200);
+    const prevCleanup = state.cutsceneCleanup;
+    state.cutsceneCleanup = () => {
+      clearTimeout(autoTimer);
+      prevCleanup?.();
+    };
+    return;
+  }
+
+  if (still) still.hidden = true;
+  vid.hidden = false;
+  vid.poster = spec.poster;
+  vid.src = spec.src;
+  vid.currentTime = 0;
+  vid.muted = !state.audioOn;
+  vid.onended = finish;
+  vid.onerror = finish;
+
+  const playPromise = vid.play?.();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {
+      // Muted autoplay fallback if browser blocks unmuted start
+      vid.muted = true;
+      vid.play?.().catch(() => finish());
+    });
+  }
 }
 
 // ---------- API Client ----------
@@ -339,7 +762,6 @@ async function checkBackend() {
   const statusEl = $("#status");
   if (!statusEl) return;
   try {
-    // Use /readyz rather than /healthz because Google Front End reserves /healthz on Cloud Run.
     const rz = await apiJson("/readyz");
     if (rz?.status === "ready") {
       const model = rz.model || "gemini-4-neon";
@@ -352,29 +774,32 @@ async function checkBackend() {
   }
 }
 
-// ---------- Navigation ----------
-function syncTitleVideo(screenId) {
-  const vid = $("#title-video");
-  if (!vid) return;
-  if (reduceMotion) {
-    vid.removeAttribute("autoplay");
-    vid.pause();
-    return;
+// ---------- Navigation & Background Loops ----------
+function syncBackgroundVideos(screenId) {
+  const titleVid = $("#title-video");
+  const roomVid = $("#room-bg-video");
+  for (const [vid, active] of [[titleVid, screenId === "title"], [roomVid, screenId === "room"]]) {
+    if (!vid) continue;
+    if (reduceMotion) {
+      vid.removeAttribute("autoplay");
+      vid.pause();
+      continue;
+    }
+    if (active) vid.play?.().catch(() => {});
+    else vid.pause();
   }
-  if (screenId === "title") vid.play?.().catch(() => {});
-  else vid.pause();
 }
 
 function go(screenId, { focusCardId = null } = {}) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === screenId));
-  syncTitleVideo(screenId);
+  syncBackgroundVideos(screenId);
   const showHud = screenId === "room" || screenId === "board" || screenId === "brief";
   const hud = $("#hud");
   if (hud) hud.hidden = !showHud;
   $("#nav-brief")?.setAttribute("aria-current", screenId === "brief" ? "page" : "false");
   $("#nav-room")?.setAttribute("aria-current", screenId === "room" ? "page" : "false");
   $("#nav-board")?.setAttribute("aria-current", screenId === "board" ? "page" : "false");
-  if (screenId === "board") renderBoard(focusCardId);
+  if (screenId === "board") renderBoard(focusCardId, { dealCards: true });
   if (screenId === "room") renderRoom();
   if (screenId === "brief") renderBrief();
   const h = document.querySelector(`#${screenId} h1, #${screenId} h2`);
@@ -417,7 +842,7 @@ function buildSuggestedQuestions(view, suspect) {
   return suggestions.slice(0, 3);
 }
 
-// ---------- Portrait Dual-Layer Crossfade & Clean Flinch ----------
+// ---------- Portrait Dual-Layer Crossfade & Flinch ----------
 function setStagePortrait(portraitSrc, altText) {
   const imgA = $("#stage-img-a");
   const imgB = $("#stage-img-b");
@@ -466,15 +891,35 @@ function triggerFlinch() {
     stage.classList.add("is-flinching");
     const activeImg = stage.querySelector(".stage-photo.is-visible");
     if (activeImg) {
-      activeImg.addEventListener(
-        "animationend",
-        () => stage.classList.remove("is-flinching"),
-        { once: true }
-      );
+      activeImg.addEventListener("animationend", () => stage.classList.remove("is-flinching"), { once: true });
     } else {
       setTimeout(() => stage.classList.remove("is-flinching"), 340);
     }
   });
+}
+
+// ---------- Typewriter Reveal for Fresh Suspect Replies ----------
+function typeOutReply(node, fullText, logEl) {
+  clearInterval(state.typeTimer);
+  if (!node || !fullText || reduceMotion) {
+    if (node) node.textContent = fullText;
+    return;
+  }
+  const words = fullText.split(" ");
+  let idx = 0;
+  node.textContent = "";
+  node.classList.add("is-typing");
+  state.typeTimer = setInterval(() => {
+    idx = Math.min(words.length, idx + 2);
+    node.textContent = words.slice(0, idx).join(" ");
+    if (idx % 4 === 0) playUiSound("tick");
+    if (logEl) logEl.scrollTop = logEl.scrollHeight;
+    if (idx >= words.length) {
+      clearInterval(state.typeTimer);
+      state.typeTimer = null;
+      node.classList.remove("is-typing");
+    }
+  }, 46);
 }
 
 // ---------- Renderers ----------
@@ -651,6 +1096,7 @@ function renderSuspectTabs(v) {
       b.setAttribute("aria-pressed", String(s.suspect_id === state.suspectId));
       b.onclick = () => {
         if (state.busy) return;
+        clearInterval(state.typeTimer);
         state.suspectId = s.suspect_id;
         renderRoom();
       };
@@ -670,6 +1116,13 @@ function renderRoom({ animateNewest = false } = {}) {
 
   const cur = v.suspects.find((s) => s.suspect_id === state.suspectId) || v.suspects[0];
   if (cur) {
+    const prevRatio = state.prevStressBySuspect[cur.suspect_id];
+    const ratio = Math.max(0.08, Math.min(1, Number(cur.stress_ratio || 0)));
+    if (animateNewest && prevRatio !== undefined && ratio > prevRatio + 0.04) {
+      triggerFlinch();
+    }
+    state.prevStressBySuspect[cur.suspect_id] = ratio;
+
     const portraitSrc = cur.portrait || PORTRAIT_STATES[0];
     setStagePortrait(portraitSrc, `${cur.name}, ${cur.role}`);
     $("#stage-name").textContent = cur.name;
@@ -685,7 +1138,6 @@ function renderRoom({ animateNewest = false } = {}) {
 
     const stage = $("#stage");
     stage.setAttribute("data-mood", cur.mood);
-    const ratio = Math.max(0.08, Math.min(1, Number(cur.stress_ratio || 0)));
     stage.style.setProperty("--stress", String(ratio));
     stage.style.setProperty("--beat", `${(2.0 - 1.35 * ratio).toFixed(2)}s`);
 
@@ -719,22 +1171,31 @@ function renderRoom({ animateNewest = false } = {}) {
 
   const logEl = $("#log");
   const lastIdx = visibleLog.length - 1;
+  let newestReplyNode = null;
+  let newestReplyText = "";
+
   logEl.replaceChildren(
     ...visibleLog.map((t, idx) => {
       const cls = t.speaker === "You" ? "you" : "them";
       const isFresh = animateNewest && idx >= lastIdx - 1;
+      const shouldType = animateNewest && cls === "them" && idx === lastIdx;
       let header = t.speaker;
       if (cls === "you") {
         const targetName = t.suspect_id ? nameBySid[t.suspect_id] || t.suspect_id : "";
         const tac = t.tactic ? ` · ${t.tactic.replace("_", " ")}` : "";
         header = targetName ? `You → ${targetName}${tac}` : `You${tac}`;
       }
+      const saidEl = el("span", { className: "said", textContent: shouldType ? "" : t.text });
+      if (shouldType) {
+        newestReplyNode = saidEl;
+        newestReplyText = t.text;
+      }
       const li = el(
         "li",
         { className: `line ${cls}${isFresh ? " is-fresh" : ""}` },
         el("span", { className: "line-who", textContent: header }),
         cls === "them" && t.mannerism ? el("span", { className: "mannerism", textContent: t.mannerism }) : null,
-        el("span", { className: "said", textContent: t.text })
+        saidEl
       );
       if (t.card_id) {
         const jumpBtn = el("button", {
@@ -752,6 +1213,9 @@ function renderRoom({ animateNewest = false } = {}) {
   );
   state.prevTranscriptLen = v.transcript.length;
   logEl.scrollTop = logEl.scrollHeight;
+  if (newestReplyNode && newestReplyText) {
+    typeOutReply(newestReplyNode, newestReplyText, logEl);
+  }
 
   renderQuickQuestions();
   renderDispatch();
@@ -772,6 +1236,7 @@ function renderTactics() {
       });
       input.onchange = () => {
         state.tactic = t.id;
+        playUiSound("pin");
         updateTacticHint();
         renderQuickQuestions();
       };
@@ -819,7 +1284,6 @@ function updatePinActionBar() {
   const slotsEl = $("#pin-slots");
   const v = state.view;
   const active = v?.status === "active";
-
   if (!v || !pinBtn || !slotsEl) return;
 
   const byId = Object.fromEntries(v.cards.map((c) => [c.card_id, c]));
@@ -864,7 +1328,6 @@ function drawStrings({ animateNewest = false } = {}) {
     const p = pinCenter(pin.card_a);
     const q = pinCenter(pin.card_b);
     if (!p || !q) return;
-    // Slight catenary arch so string clears card bodies gracefully.
     const mx = (p[0] + q[0]) / 2;
     const my = (p[1] + q[1]) / 2 - Math.min(34, Math.hypot(q[0] - p[0], q[1] - p[1]) * 0.08);
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -911,7 +1374,7 @@ function renderProvenList(v) {
   sec.hidden = false;
 }
 
-function renderBoard(focusId = null, { animateNewPin = false } = {}) {
+function renderBoard(focusId = null, { animateNewPin = false, dealCards = false } = {}) {
   const v = state.view;
   const board = $("#board-cards");
   const evWrap = $("#board-ev");
@@ -927,12 +1390,18 @@ function renderBoard(focusId = null, { animateNewPin = false } = {}) {
   const stEmpty = $("#st-empty");
   if (stEmpty) stEmpty.hidden = stCards.length > 0;
 
+  let dealIdx = 0;
   const buildCardNode = (card) => {
     const classes = ["card", card.kind === "evidence" ? "ev" : "st"];
     if (card.accent) classes.push(`accent-${card.accent}`);
     if (card.proven_lie) classes.push("lie");
+    if (dealCards && !reduceMotion) classes.push("is-dealt");
     const btn = el("button", { className: classes.join(" "), type: "button" });
     btn.dataset.id = card.card_id;
+    if (dealCards && !reduceMotion) {
+      btn.style.setProperty("--deal-delay", `${Math.min(dealIdx * 42, 420)}ms`);
+      dealIdx += 1;
+    }
 
     if (card.kind === "evidence") {
       if (card.image) {
@@ -966,6 +1435,7 @@ function renderBoard(focusId = null, { animateNewPin = false } = {}) {
     btn.setAttribute("aria-pressed", String(state.selectedCards.includes(card.card_id)));
     btn.onclick = () => {
       if (state.busy || state.view?.status !== "active") return;
+      playUiSound("pin");
       const sel = state.selectedCards;
       if (sel.includes(card.card_id)) sel.splice(sel.indexOf(card.card_id), 1);
       else {
@@ -996,92 +1466,121 @@ function renderBoard(focusId = null, { animateNewPin = false } = {}) {
   renderHud();
 }
 
-function renderEnding() {
+function renderEnding({ withCutscene = true } = {}) {
   const v = state.view;
   if (!v) return;
   const won = v.status === "won";
-  const stampEl = $("#end-stamp");
-  if (stampEl) {
-    stampEl.textContent = won ? "Case closed · Confession recorded" : "Case gone cold";
-    stampEl.className = "end-stamp mono" + (won ? " is-won" : "");
-  }
-  const endText = document.querySelector(".end-text");
-  if (endText) endText.classList.toggle("is-confession", won);
 
-  $("#end-heading").textContent = v.ending_title || (won ? "Confession" : "Unsolved");
-
-  const reactionEl = $("#end-reaction");
-  if (reactionEl) {
-    if (won && v.final_reaction) {
-      reactionEl.textContent = v.final_reaction;
-      reactionEl.hidden = false;
-    } else {
-      reactionEl.hidden = true;
+  const showEndScreen = () => {
+    const stampEl = $("#end-stamp");
+    if (stampEl) {
+      stampEl.textContent = won ? "Case closed · Confession recorded" : "Case gone cold";
+      stampEl.className = "end-stamp mono" + (won ? " is-won" : "");
     }
-  }
-  $("#end-body").textContent = won ? (v.confession || v.ending_body) : v.ending_body;
+    const endText = document.querySelector(".end-text");
+    if (endText) endText.classList.toggle("is-confession", won);
 
-  const endImg = $("#end-img");
-  endImg.src = won
-    ? "assets/ui/50_confession-splash.webp"
-    : "assets/characters/12_detective-walking-to-skyline.webp";
-  endImg.alt = won
-    ? "Suspect slumped over the interrogation table under a harsh bulb"
-    : "Detective walking away into the rain";
+    $("#end-heading").textContent = v.ending_title || (won ? "Confession" : "Unsolved");
 
-  const card = $("#end-scorecard");
-  if (card) {
-    const metrics = [
-      ["Verdict", won ? "Solved" : "Cold"],
-      ["Turns", String(v.turn_count)],
-      ["Proven lies", String((v.proven_pins || []).length)],
-      ["Credibility", `${v.credibility}/3`],
-    ];
-    card.replaceChildren(
-      ...metrics.map(([k, val]) => el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: val })))
+    const reactionEl = $("#end-reaction");
+    if (reactionEl) {
+      if (won && v.final_reaction) {
+        reactionEl.textContent = v.final_reaction;
+        reactionEl.hidden = false;
+      } else {
+        reactionEl.hidden = true;
+      }
+    }
+    $("#end-body").textContent = won ? (v.confession || v.ending_body) : v.ending_body;
+
+    const endImg = $("#end-img");
+    endImg.src = won
+      ? "assets/ui/50_confession-splash.webp"
+      : "assets/characters/12_detective-walking-to-skyline.webp";
+    endImg.alt = won
+      ? "Suspect slumped over the interrogation table under a harsh bulb"
+      : "Detective walking away into the rain";
+
+    const card = $("#end-scorecard");
+    if (card) {
+      const metrics = [
+        ["Verdict", won ? "Solved" : "Cold"],
+        ["Turns", String(v.turn_count)],
+        ["Proven lies", String((v.proven_pins || []).length)],
+        ["Credibility", `${v.credibility}/3`],
+      ];
+      card.replaceChildren(
+        ...metrics.map(([k, val]) => el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: val })))
+      );
+    }
+
+    const nameBySid = Object.fromEntries(v.suspects.map((s) => [s.suspect_id, s.name]));
+    $("#timeline").replaceChildren(
+      ...(v.revealed_timeline || []).map((evt, idx) => {
+        const actorLabels = (evt.actors || []).map((a) => nameBySid[a] || a).join(", ");
+        const involvesCulprit = Boolean(v.revealed_culprit_id && (evt.actors || []).includes(v.revealed_culprit_id));
+        const li = el(
+          "li",
+          { className: involvesCulprit ? "is-culprit-beat" : "" },
+          el("span", { className: "tl-time", textContent: formatClockMinute(evt.minute) }),
+          el(
+            "div",
+            {},
+            el("strong", { textContent: `${evt.location}${actorLabels ? ` (${actorLabels})` : ""}` }),
+            ` — ${evt.action}`
+          )
+        );
+        li.style.setProperty("--tl-delay", `${240 + idx * 75}ms`);
+        return li;
+      })
     );
+
+    const secrets = v.revealed_secrets || {};
+    $("#secrets-list").replaceChildren(
+      ...v.suspects.map((s) => {
+        const isKiller = s.suspect_id === v.revealed_culprit_id;
+        return el(
+          "li",
+          { className: isKiller ? "is-killer" : "" },
+          el("img", { src: s.portrait, alt: "" }),
+          el(
+            "div",
+            {},
+            el("strong", { textContent: isKiller ? `${s.name} · Culprit` : s.name }),
+            el("div", { className: "sec-text", textContent: secrets[s.suspect_id] || "No secret recorded." })
+          )
+        );
+      })
+    );
+    go("end");
+  };
+
+  if (withCutscene) {
+    playCutscene(won ? "confession" : "wrong_suspect", showEndScreen);
+  } else {
+    showEndScreen();
   }
-
-  const nameBySid = Object.fromEntries(v.suspects.map((s) => [s.suspect_id, s.name]));
-  $("#timeline").replaceChildren(
-    ...(v.revealed_timeline || []).map((evt) => {
-      const actorLabels = (evt.actors || []).map((a) => nameBySid[a] || a).join(", ");
-      const involvesCulprit = Boolean(v.revealed_culprit_id && (evt.actors || []).includes(v.revealed_culprit_id));
-      return el(
-        "li",
-        { className: involvesCulprit ? "is-culprit-beat" : "" },
-        el("span", { className: "tl-time", textContent: formatClockMinute(evt.minute) }),
-        el(
-          "div",
-          {},
-          el("strong", { textContent: `${evt.location}${actorLabels ? ` (${actorLabels})` : ""}` }),
-          ` — ${evt.action}`
-        )
-      );
-    })
-  );
-
-  const secrets = v.revealed_secrets || {};
-  $("#secrets-list").replaceChildren(
-    ...v.suspects.map((s) => {
-      const isKiller = s.suspect_id === v.revealed_culprit_id;
-      return el(
-        "li",
-        { className: isKiller ? "is-killer" : "" },
-        el("img", { src: s.portrait, alt: "" }),
-        el(
-          "div",
-          {},
-          el("strong", { textContent: isKiller ? `${s.name} · Culprit` : s.name }),
-          el("div", { className: "sec-text", textContent: secrets[s.suspect_id] || "No secret recorded." })
-        )
-      );
-    })
-  );
-  go("end");
 }
 
 // ---------- Game Actions ----------
+function handleNewDispatch(fresh) {
+  const newCount = fresh.dispatches?.length || 0;
+  const arrived = newCount > state.prevDispatchCount;
+  state.prevDispatchCount = newCount;
+  if (!arrived) return;
+  const newest = fresh.dispatches[newCount - 1];
+  playUiSound("dispatch");
+  triggerLampSubwaySway();
+  if (newest) announce(`New dispatch: ${newest.headline}. ${newest.detail}`);
+  // Play the short Studio Director twist sting on the first dispatch!
+  if (newCount === 1 && !state.cutsceneActive) {
+    playCutscene("twist", () => {
+      if ($("#room")?.classList.contains("active")) renderRoom();
+      if ($("#board")?.classList.contains("active")) renderBoard();
+    });
+  }
+}
+
 function scheduleDispatchPoll(step = 0) {
   clearTimeout(state.pollTimer);
   if (!state.view || state.view.status !== "active" || step >= POLL_DELAYS_MS.length) return;
@@ -1099,8 +1598,7 @@ function scheduleDispatchPoll(step = 0) {
         renderHud();
         if ($("#room")?.classList.contains("active")) renderRoom();
         if ($("#board")?.classList.contains("active")) renderBoard();
-        const newest = fresh.dispatches[fresh.dispatches.length - 1];
-        if (newest) announce(`New dispatch: ${newest.headline}. ${newest.detail}`);
+        handleNewDispatch(fresh);
         return;
       }
     } catch {
@@ -1113,6 +1611,7 @@ function scheduleDispatchPoll(step = 0) {
 async function openNewCase() {
   if (state.busy) return;
   clearAlert();
+  clearInterval(state.typeTimer);
   setBusy(true, "Case Architect is drafting a new crime night…");
   const statusEl = $("#status");
   if (statusEl) statusEl.textContent = "Case Architect is drafting a new crime night…";
@@ -1125,13 +1624,28 @@ async function openNewCase() {
     state.prevCredibility = state.view.credibility;
     state.prevTranscriptLen = 0;
     state.prevProvenCount = 0;
+    state.prevDispatchCount = state.view.dispatches?.length || 0;
+    state.prevStressBySuspect = Object.fromEntries(
+      state.view.suspects.map((s) => [s.suspect_id, Number(s.stress_ratio || 0)])
+    );
     const verdictEl = $("#verdict");
     if (verdictEl) {
       verdictEl.textContent = "";
       verdictEl.hidden = true;
     }
-    go("brief");
-    announce(`New case opened: ${state.view.title} in ${state.view.city}.`);
+
+    const enterBrief = () => {
+      go("brief");
+      announce(`New case opened: ${state.view.title} in ${state.view.city}.`);
+    };
+
+    if (!state.introPlayed) {
+      state.introPlayed = true;
+      setBusy(false);
+      playCutscene("intro", enterBrief);
+      return;
+    }
+    enterBrief();
   } catch (err) {
     const msg = friendlyError(err, "Click Retry to request a fresh case dossier.");
     if (statusEl) statusEl.textContent = msg;
@@ -1145,13 +1659,13 @@ async function submitInterrogation(questionText, inputToClear = null) {
   if (state.busy || !state.view || state.view.status !== "active" || !state.suspectId) return;
   clearAlert();
   clearTimeout(state.speakTimer);
+  clearInterval(state.typeTimer);
   const cur = state.view.suspects.find((s) => s.suspect_id === state.suspectId);
   const who = cur ? cur.name : "Suspect";
 
   setBusy(true, `${who} is weighing their answer…`);
   setStageStatus({ waiting: true, speaking: false, label: "Listening…" });
 
-  // Append an immediate inline waiting cue inside the transcript so feedback sits where the reply lands.
   const logEl = $("#log");
   let pendingRow = null;
   if (logEl) {
@@ -1179,9 +1693,10 @@ async function submitInterrogation(questionText, inputToClear = null) {
     if (state.tactic === "bad_cop" || state.tactic === "bluff") triggerFlinch();
     renderRoom({ animateNewest: true });
     setStageStatus({ waiting: false, speaking: true, label: "Speaking" });
-    state.speakTimer = setTimeout(() => setStageStatus({ waiting: false, speaking: false, label: "" }), 2400);
+    state.speakTimer = setTimeout(() => setStageStatus({ waiting: false, speaking: false, label: "" }), 2800);
     const lastLine = updated.transcript[updated.transcript.length - 1];
     if (lastLine) announce(`${lastLine.speaker} says: ${lastLine.text}`);
+    handleNewDispatch(updated);
     scheduleDispatchPoll(0);
   } catch (err) {
     pendingRow?.remove();
@@ -1225,6 +1740,9 @@ async function submitPin() {
     const newlyProven = (updated.proven_pins?.length || 0) > state.prevProvenCount;
     state.prevProvenCount = updated.proven_pins?.length || 0;
 
+    if (newlyProven) playUiSound("stamp");
+    else playUiSound("pin");
+
     if (v) {
       const cls = v.duplicate ? "dup" : (v.valid ? "good" : "bad");
       const tagText = v.duplicate
@@ -1242,7 +1760,7 @@ async function submitPin() {
     }
 
     if (updated.status !== "active") {
-      renderEnding();
+      renderEnding({ withCutscene: true });
       return;
     }
     renderBoard(null, { animateNewPin: newlyProven });
@@ -1258,9 +1776,6 @@ async function submitPin() {
     }, "Checker unavailable");
   } finally {
     setBusy(false);
-    if (state.view?.status === "active" && $("#board")?.classList.contains("active")) {
-      renderBoard();
-    }
   }
 }
 
@@ -1274,17 +1789,17 @@ async function submitAccusation(suspectId) {
       method: "POST",
       body: JSON.stringify({ suspect_id: suspectId }),
     });
-    renderEnding();
+    setBusy(false);
+    renderEnding({ withCutscene: true });
     announce(`Case ended: ${state.view.ending_title}`);
   } catch (err) {
     const msg = friendlyError(err, "Click Retry to present your accusation again.");
     showAlert(msg, () => submitAccusation(suspectId), "Accusation failed");
-  } finally {
     setBusy(false);
   }
 }
 
-// ---------- Accusation Dialog (2-step safe confirm) ----------
+// ---------- Accusation Dialog ----------
 function openAccuseDialog() {
   if (state.busy || !state.view || state.view.status !== "active") return;
   const dlg = $("#accuse-dlg");
@@ -1330,6 +1845,7 @@ function openAccuseDialog() {
       b.dataset.sid = s.suspect_id;
       b.setAttribute("aria-pressed", "false");
       b.onclick = () => {
+        playUiSound("pin");
         state.accuseSelectedId = s.suspect_id;
         syncSelection();
       };
@@ -1366,8 +1882,9 @@ $("#clear-pin-btn")?.addEventListener("click", () => {
   state.selectedCards = [];
   updateCardSelectionInPlace($("#board-cards"));
 });
-$("#audio-btn")?.addEventListener("click", toggleRainAudio);
-$("#hud-audio-btn")?.addEventListener("click", toggleRainAudio);
+$("#audio-btn")?.addEventListener("click", toggleSound);
+$("#hud-audio-btn")?.addEventListener("click", toggleSound);
+$("#cutscene-sound-btn")?.addEventListener("click", toggleSound);
 
 $("#dispatch-toggle")?.addEventListener("click", () => {
   state.dispatchExpanded = !state.dispatchExpanded;
@@ -1407,8 +1924,8 @@ $("#accuse-dlg")?.addEventListener("click", (e) => {
   if (e.target === $("#accuse-dlg")) $("#accuse-dlg").close();
 });
 
-// Keyboard arrow navigation for suspect tabs & Escape to clear board selections.
 document.addEventListener("keydown", (e) => {
+  if (state.cutsceneActive) return;
   if (e.key === "Escape" && $("#board")?.classList.contains("active") && state.selectedCards.length > 0) {
     state.selectedCards = [];
     updateCardSelectionInPlace($("#board-cards"));
@@ -1444,6 +1961,8 @@ document.fonts?.ready?.then(() => {
 });
 
 syncAudioButtons();
-syncTitleVideo("title");
+syncBackgroundVideos("title");
+syncAmbientRainCanvas();
+scheduleNextSubway(true);
 renderTactics();
 checkBackend();

@@ -12,6 +12,28 @@
   <a class="skip-link" href="#app">Skip to case workspace</a>
   <div id="sr-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <!-- Subtle rain-on-window condensation layer (disabled under prefers-reduced-motion) -->
+  <canvas id="ambient-rain-canvas" class="ambient-rain-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full-screen Studio Cutscene Overlay (Intro, Director Twist, Confession, Wrong Suspect) -->
+  <div id="cutscene-overlay" class="cutscene-overlay" role="dialog" aria-modal="true" aria-label="Case film sequence" hidden>
+    <div class="cutscene-stage">
+      <video id="cutscene-video" class="cutscene-video" playsinline preload="metadata" muted></video>
+      <img id="cutscene-still" class="cutscene-still" alt="" hidden>
+      <div class="cutscene-vignette" aria-hidden="true"></div>
+      <div class="cutscene-hud">
+        <div class="cutscene-meta">
+          <span class="cutscene-tag mono" id="cutscene-tag">Sequence</span>
+          <p class="cutscene-caption" id="cutscene-caption"></p>
+        </div>
+        <div class="cutscene-controls">
+          <button class="btn btn-mini" type="button" id="cutscene-sound-btn" aria-pressed="false">Sound: off</button>
+          <button class="btn btn-primary btn-mini" type="button" id="cutscene-skip">Skip <span class="mono key-hint">ESC</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="global-alert" class="global-alert" role="alert" hidden>
     <div class="alert-copy">
       <strong id="global-alert-title">Precinct desk notice</strong>
@@ -42,7 +64,7 @@
       <button class="btn" type="button" data-go="room" id="nav-room">Interrogation</button>
       <button class="btn" type="button" data-go="board" id="nav-board">Evidence <span id="card-count" class="badge-num">0</span></button>
       <button class="btn accuse" type="button" id="accuse-btn">Accuse</button>
-      <button class="btn btn-icon" type="button" id="hud-audio-btn" aria-pressed="false" aria-label="Toggle rain audio" title="Toggle rain audio">
+      <button class="btn btn-icon" type="button" id="hud-audio-btn" aria-pressed="false" aria-label="Toggle sound" title="Sound: off">
         <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3.5L11 4v12l-4.5-4H3V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ico-wave" d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.2a6.5 6.5 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="ico-mute" d="M14 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
     </nav>
@@ -51,13 +73,13 @@
   <main id="app">
     <!-- 1. Title screen -->
     <section id="title" class="screen active" aria-labelledby="title-heading">
-      <video id="title-video" class="title-video" autoplay muted loop playsinline poster="assets/places/15_interrogation-room.webp" aria-hidden="true">
-        <source src="assets/video/room_title.mp4" type="video/mp4">
+      <video id="title-video" class="title-video" autoplay muted loop playsinline poster="assets/video/room_loop_poster.jpg" aria-hidden="true">
+        <source src="assets/video/room_loop.mp4" type="video/mp4">
       </video>
       <div class="title-topbar">
         <button class="btn btn-mini btn-audio" type="button" id="audio-btn" aria-pressed="false">
           <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3.5L11 4v12l-4.5-4H3V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ico-wave" d="M14 7.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="ico-mute" d="M14 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <span class="audio-lbl">Rain audio: off</span>
+          <span class="audio-lbl">Sound: off</span>
         </button>
       </div>
       <div class="title-inner">
@@ -112,6 +134,17 @@
 
     <!-- 3. Interrogation room -->
     <section id="room" class="screen" aria-labelledby="room-heading">
+      <div class="room-backdrop" aria-hidden="true">
+        <video id="room-bg-video" class="room-bg-video" autoplay muted loop playsinline poster="assets/video/room_loop_poster.jpg">
+          <source src="assets/video/room_loop.mp4" type="video/mp4">
+        </video>
+        <div class="room-lamp-rig" id="room-lamp-rig">
+          <span class="room-lamp-cord"></span>
+          <span class="room-lamp-cone"></span>
+        </div>
+        <div class="room-flicker-veil"></div>
+      </div>
+
       <h2 id="room-heading" class="sr-only">Interrogation room</h2>
 
       <div class="dispatch-banner" id="dispatch-banner" role="status" aria-live="polite" hidden>
