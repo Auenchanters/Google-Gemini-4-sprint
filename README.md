@@ -12,7 +12,7 @@
 [![tests](https://img.shields.io/badge/tests-36_passing_·_96.5%25_coverage-3FB950)](ground-truth/tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](ground-truth/LICENSE)
 
-**[▶ Play it live](https://ground-truth-fkxb2bf5qa-el.a.run.app)** · **[🎬 Watch the 2:16 demo](pitch/demo/ground-truth-demo-light.mp4)** · **[How it works](#how-it-works)**
+**[▶ Play it live](https://ground-truth-fkxb2bf5qa-el.a.run.app)** · **[🎬 Watch the 2:16 demo](https://youtu.be/D5oGu568gPk)** · **[How it works](#how-it-works)**
 
 Each game, Gemini writes a new murder: a hidden minute-by-minute timeline, three suspects and the evidence left behind. Each suspect is a separate agent that knows only the moments they took part in or saw, plus a private secret, so innocent people lie too. You question them, pin contradicting statements on an evidence board, and earn a confession.
 
@@ -53,7 +53,7 @@ Recorded on the live Cloud Run app. Every line is a real `gemini-4-neon` call; m
 | ![Noir rain street and interrogation room cold open](docs/media/studio_noir_intro.gif) | ![3D glass architecture stack on the interrogation desk](docs/media/architecture_desk.gif) | ![The confession and the revealed timeline](docs/media/confession.gif) |
 | Five 1080p Blender 5.2 in-game cutscenes (`intro`, `twist`, `confession`, `wrong_suspect`, `room_loop`) with Skip/Esc and reduced-motion poster fallback. | Plain HTML/JS client → FastAPI on Cloud Run → four isolated `gemini-4-neon` agent roles on Vertex AI + Firestore. | After two proven lies the suspect breaks. The real hidden timeline and every secret come to light. |
 
-Full demo (`2:16`, 1080p `< 25 MB` light copy with burned-in captions and music/SFX): [`pitch/demo/ground-truth-demo-light.mp4`](pitch/demo/ground-truth-demo-light.mp4) (voiceover script & mixer in [`pitch/demo/VO_SCRIPT.md`](pitch/demo/VO_SCRIPT.md) and [`pitch/demo/add_voice.ps1`](pitch/demo/add_voice.ps1)).
+Full narrated demo (`2:16`, 1080p): **[watch on YouTube](https://youtu.be/D5oGu568gPk)**, or the files [`pitch/demo/ground-truth-demo-final.mp4`](pitch/demo/ground-truth-demo-final.mp4) and the `< 25 MB` light copy [`pitch/demo/ground-truth-demo-light.mp4`](pitch/demo/ground-truth-demo-light.mp4) (voiceover script & mixer in [`pitch/demo/VO_SCRIPT.md`](pitch/demo/VO_SCRIPT.md) and [`pitch/demo/add_voice.ps1`](pitch/demo/add_voice.ps1)).
 
 ## How a case plays
 
