@@ -71,6 +71,16 @@ def test_sound_motion_and_cutscene_web_contract() -> None:
     assert "cutscene-skip" in html
     assert "cutscene-still" in html
     assert "playCutscene" in js
-    for name in ("intro", "twist", "confession", "wrong_suspect"):
-        assert f"assets/video/{name}.mp4" in js
-        assert f"assets/video/{name}_poster.jpg" in js
+    video_dir = WEB_DIR / "assets" / "video"
+    for name in ("intro", "twist", "confession", "wrong_suspect", "room_loop"):
+        mp4 = video_dir / f"{name}.mp4"
+        poster = video_dir / f"{name}_poster.jpg"
+        assert mp4.is_file(), f"missing {mp4}"
+        assert poster.is_file(), f"missing {poster}"
+        assert mp4.stat().st_size <= 6 * 1024 * 1024, f"{name}.mp4 exceeds 6 MB"
+        if name != "room_loop":
+            assert f"assets/video/{name}.mp4" in js
+            assert f"assets/video/{name}_poster.jpg" in js
+    client = make_client()
+    assert client.get("/assets/video/intro.mp4").status_code == 200
+    assert client.get("/assets/video/room_loop_poster.jpg").status_code == 200
