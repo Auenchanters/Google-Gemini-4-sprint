@@ -13,14 +13,14 @@ A noir interrogation game in a rain-soaked, timeless city (deliberately **not** 
 
 | Area | State |
 |---|---|
-| App & API | Done: FastAPI, `/readyz` + `/healthz`, security headers (strict CSP), SAIF prompt-injection & ground-truth leak scrubbing, strict lint/types, 34 tests (**96.38% branch coverage**), non-root Dockerfile |
+| App & API | Done: FastAPI, `/readyz` + `/healthz`, security headers (strict CSP), SAIF prompt-injection & ground-truth leak scrubbing, strict lint/types, **36 tests (96.52% line coverage)**, non-root Dockerfile |
 | Domain models | Done: `Case`, `Suspect`, `TimelineEvent`, `Meters`, `Tactic`, `DirectorAction`, `ContradictionVerdict`, `ConfessionSpeech` in `src/ground_truth/models.py` (double as Gemini response schemas) |
 | Gemini helper | Done: `generate_structured()` in `src/ground_truth/gemini.py` (one model `gemini-4-neon`, medium thinking, Vertex AI `global`, structured JSON only, timeout + exponential backoff) |
-| Art & UI | Done: 53 WebP assets with `manifest.json`, self-hosted OFL fonts (`Archivo Condensed`, `Inter`, `Geist Mono`), GPU-only motion with `prefers-reduced-motion`, reactive 3-state portrait crossfade (`51`/`52`/`53`), non-overlapping bottom-right `LIE` stamp, 0 px mobile overflow at 390×844 |
+| Art, Audio & Motion | Done: 53 WebP assets (`manifest.json`), 5 Blender 5.2 1080p cutscenes (`intro`, `twist`, `confession`, `wrong_suspect`, `room_loop` <= 6 MB each + posters + Skip/Esc), quiet precinct room tone + passing-subway Web Audio soundscape (`Sound` toggle off by default, `SOURCES.md`), GPU-only living motion (`prefers-reduced-motion`, 0 layout shift), reactive portrait crossfade & flinch, rain-on-glass condensation canvas, self-hosted OFL fonts |
 | Game logic | Done: Case Architect, 3 strictly isolated Suspect agents, Contradiction Checker (Cap 60 → 2 proven lies unlock Breaking), lock-free async Adaptive Director, earned Confession & revealed timeline |
-| Cloud Run | **Deployed and verified live** at https://ground-truth-fkxb2bf5qa-el.a.run.app (`geminisprints26blr-3895`, `asia-south1`, `GT_STORE=firestore`, `FirestoreCaseStore`, `--no-cpu-throttling`, 0 console errors on live Confession run) |
-| Gemini | **Verified live end to end** on `geminisprints26blr-3895` (`Vertex AI`, `global`, `gemini-4-neon`, medium thinking) across Case Architect, Suspects ×3, Contradiction Checker, Adaptive Director, and Confession |
-| Demo & Pitch | Done: before/after interactive page & reel (`pitch/before-after/`), live Cloud Run demo master & <100 MB light copy (`pitch/demo/`), pre-delivery `review-qa` checks verified |
+| Cloud Run | **Deployed and verified live** at https://ground-truth-fkxb2bf5qa-el.a.run.app (`geminisprints26blr-3895`, `asia-south1`, rev `ground-truth-00005-hrz`, `GT_STORE=firestore`, `FirestoreCaseStore`, `--no-cpu-throttling`) |
+| Gemini | **Verified live end to end** on `geminisprints26blr-3895` (`Vertex AI`, `global`, `gemini-4-neon`, medium thinking) across Case Architect, Suspects ×3, Contradiction Checker, Adaptive Director, and earned Confession |
+| Demo & Pitch | Done: Round 2 `2:16` 1080p demo (`pitch/demo/ground-truth-demo.mp4` + `< 25 MB` `ground-truth-demo-light.mp4`), `DIRECTION.md`, `VO_SCRIPT.md`, tested `add_voice.ps1`, `QA_REPORT.md`, `OVERNIGHT_REPORT.md`, and `< 1.5 MB` README GIFs (`docs/media/`) |
 
 ## Before the day (user)
 

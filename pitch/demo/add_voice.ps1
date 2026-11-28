@@ -123,7 +123,7 @@ $duckLin = [math]::Round([math]::Pow(10.0, $BedDuckDb / 20.0), 4)
 $duckCond = ($DuckExprs -join "+")
 $FilterParts += "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='if(gt(${duckCond},0),${duckLin},1.0)':eval=frame[bed_env]"
 $FilterParts += "[bed_env][vo_sc]sidechaincompress=threshold=0.025:ratio=3.5:attack=25:release=280:makeup=1[bed_duck]"
-$FilterParts += "[bed_duck][vo_mix]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14.0:TP=-1.0:LRA=11:print_format=summary[aout]"
+$FilterParts += "[bed_duck][vo_mix]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14.0:TP=-1.8:LRA=11:print_format=summary,alimiter=limit=-1.5dB:attack=1:release=35:level=false[aout]"
 
 $FilterGraph = $FilterParts -join ";"
 
@@ -131,10 +131,10 @@ $TmpGraph = Join-Path ([System.IO.Path]::GetTempPath()) ("gt_add_voice_" + [guid
 [System.IO.File]::WriteAllText($TmpGraph, $FilterGraph, (New-Object System.Text.UTF8Encoding($false)))
 
 try {
-    $Args = @()
-    $Args += $InputArgs
-    $Args += @(
-        "-filter_complex_script", $TmpGraph,
+    $FfmpegArgs = @("-hide_banner", "-loglevel", "warning")
+    $FfmpegArgs += $InputArgs
+    $FfmpegArgs += @(
+        "-/filter_complex", $TmpGraph,
         "-map", "0:v:0",
         "-map", "[aout]",
         "-c:v", "copy",
@@ -144,9 +144,9 @@ try {
         "-movflags", "+faststart",
         $VideoOut
     )
-    $proc = Start-Process -FilePath $Ffmpeg -ArgumentList $Args -NoNewWindow -Wait -PassThru
-    if ($proc.ExitCode -ne 0) {
-        throw "ffmpeg failed with exit code $($proc.ExitCode)"
+    & $Ffmpeg @FfmpegArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "ffmpeg failed with exit code $LASTEXITCODE"
     }
     Write-Host "Created: $VideoOut"
 } finally {

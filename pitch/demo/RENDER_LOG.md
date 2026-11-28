@@ -1,20 +1,20 @@
-# Ground Truth — Render Timing & GPU Budget Log (DLV-12)
+# Ground Truth — Render Timing & GPU Budget Log
 
-**Hardware:** NVIDIA RTX 3050 6 GB Laptop GPU · Blender 5.2.2 LTS headless · ffmpeg libx264 · ~44.6 GB free disk at start.  
+**Hardware:** NVIDIA RTX 3050 6 GB Laptop GPU · Blender 5.2.2 LTS headless · ffmpeg 8.0.1 libx264 · ~44.6 GB free disk at start.  
 **Hard Overnight Budget:** Keep total GPU render time comfortably under 5 hours (`300 min`).  
-**Renderer Policy:** Blender 5.2 `BLENDER_EEVEE` (`12 spp`, volumetric tile `8 px`, raytraced specular, Raw linear EXR -> `sif.render.develop`) for all animation sequences; Cycles only for Gate 3 direction probes.
+**Renderer Policy:** Blender 5.2 `BLENDER_EEVEE` (`6–12 spp`, volumetric tile `8 px`, raytraced specular, Raw linear EXR → photographic develop) for all animation sequences; Cycles only for direction probe stills.
 
 ---
 
-## Measured Benchmarks & Pre-Render Estimates (DLV-12)
+## Measured Benchmarks & Actual Timings
 
-| Stage | Engine & Settings | Measured Sample (Warm) | Planned Frames | Pre-Render Estimate | Actual Time | Notes |
-|---|---|---|---:|---:|---:|---|
-| Gate 3 Direction Probes (`D04`, `D11`, `D24`) | Cycles preview (960×540, 64–192 spp) | D04 26.7 s · D11 6.1 s · D24 12.5 s | 3 | 2.5 min | 2.1 min | Confirmed Cycles exceeds overnight budget for full sequences; EEVEE selected. |
-| Gate 5 Hero v1 (`hero_bench`) | EEVEE 1080p, 20 spp, vol tile 2px | 8.91–9.40 s/f | 3 | — | 0.7 min | Diagnosed SSS skin warmth, backwards chair, oversized lamp, and heavy 2px volumetrics. |
-| Gate 5 Hero v2/v3 (`hero_v2`, `hero_v3`) | EEVEE 1080p, 12 spp, vol tile 8px | **5.85 s/f** | 4 | — | 1.7 min | **APPROVED Gate 5 Hero (`look_v001`)** -> `pitch/demo/hero_frame.png`. Pure monochrome, hanging steel lamp, concrete enclosure, desk reflection. |
-| World Stills (`crime_v2/v3`, `twist_v2`) | EEVEE 1080p, 12 spp, vol tile 8px | **3.28–3.45 s/f** | 5 | — | 0.5 min | Crisp UV fingerprint whorl, flat knife + crimson spatter, neon-blue glass dispatch slab. |
-| Demo Bench (`s08_checker_xray`, `s13_architecture`) | EEVEE 1080p, 12 spp, vol tile 8px | **2.06–3.08 s/f** | 5 | — | 0.6 min | Confirmed fast desk rendering (~2.3 s/f avg across live UI + architecture + end card). |
-| **Batch A: 5 In-Game Videos + Shared Act 1/3 3D** | EEVEE 1080p, 10 spp, vol tile 8px | `room_loop` 2.4s · `crime` 3.1s · `twist` 3.0s · `wrong_room` 2.4s · `intro_room` 5.5s · `confession` 5.0s · `street` ~9s | 1,530 | **~118 min** | *running* | Produces `room_loop`, `intro`, `twist`, `confession`, `wrong_suspect` AND reuses Act 1 (`s01`–`s03`) + 3D Confession (`s11`) + Rest (`s12`) for the Demo Film! |
-| **Batch B: Gate 6 Proof + Full Demo Desk (`s04`–`s14`)** | EEVEE 1080p, 10 spp, vol tile 8px | **~2.1 s/f** (twin frames ~4.5 s/f × 48 f) | 2,835 | **~102 min** | *pending* | Includes Gate 6 12s proof (`s08_checker_xray` + margins), live Cloud Run UI slabs, 3D Architecture, End Card. |
-| **Total Overnight Render Plan** | Full 1920×1080 30 fps | — | **4,365** | **~220 min (3.7 h)** | — | Comfortably under the 5-hour (300 min) hardware ceiling with ~80 min margin for QA/fixes. |
+| Stage | Engine & Settings | Measured Rate | Frames | Actual Time | Output & Notes |
+|---|---|---|---:|---:|---|
+| Gate 3 Direction Probes (`D04`, `D11`, `D24`) | Cycles preview (960×540, 64–192 spp) | 6.1–26.7 s/f | 3 | 2.1 min | Selected monochrome noir `D04+D12`; EEVEE chosen for animation budget. |
+| Gate 5 Hero Calibration (`hero_v1–v3`) | EEVEE 1080p, 12 spp, vol tile 8px | 5.85 s/f | 7 | 2.4 min | Locked `pitch/demo/hero_frame.png` (APL 48.8, YUV p10=36.6 mean=57.8). |
+| World & Desk Spot Benches | EEVEE 1080p, 12 spp, vol tile 8px | 2.06–3.45 s/f | 10 | 1.1 min | Validated UV glass, flat knife, smoked glass, and conduit timing. |
+| **Batch A: 5 Live-Game Cutscenes + Shared Act 1/3 EXRs** | EEVEE 1080p, 10 spp, vol tile 8px | 2.1–11.6 s/f | 1,530 | 195 min GPU + 19 min dev/mux | Shipped `intro.mp4` (4.67 MB), `twist.mp4` (1.16 MB), `confession.mp4` (2.30 MB), `wrong_suspect.mp4` (2.88 MB), `room_loop.mp4` (0.96 MB) + 5 posters. Re-graded room shots (`7e46a86`) to match `hero_frame.png` blacks (`p10=18.6–28.7`). |
+| **Batch B (Pass 1): Demo Desk (`s04–s14`)** | EEVEE 1080p, 7–9 spp (`s14` static hold reused after f3720) | 1.69–2.71 s/f | 2,944 renders | ~84 min GPU | Produced full 4,020-frame demo bank & Gate 6 Proof in Motion (`s07→s08`). |
+| **Batch C (QA Remediation Pass): Fixed Safe-Zone Shots (`s04–s10`, `s11_ui`, `s13`)** | EEVEE 1080p, 6 spp (`50 mm` / `35 mm` framing, satin glass, locked `s07→s08`) | **0.81–1.26 s/f** | 2,835 renders | **~42 min GPU** | Eliminated all blind-judge edge clipping (`s13` shows all 8 modules unclipped), locked `f1799→f1800` registration, and switched Checker `X`/`L` to edge-preserving readable passes. |
+| **Final Develop, 2-Pass Master Encode, QA & README GIFs** | 4 CPU workers (`IMWRITE_PNG_COMPRESSION=1`) + 2-pass `libx264` (`5.25 Mbps`) | 0.58 fps dev · 2-pass ~3.5 min | 4,020 film frames (`4,080` w/ 2 s tail) | ~60 min CPU | **`ground-truth-demo.mp4` = 87.24 MB** (`< 95 MB` / `< 100 MB` GitHub PASS); **`ground-truth-demo-light.mp4` = 19.35 MB** (`< 25 MB` PASS); all 5 README GIFs `< 1.5 MB`. |
+| **Total GPU Render Time** | Full 1920×1080 @ 30 fps | — | — | **~326 min** (incl. full QA remediation re-render) | All temporary multi-GB EXR/PNG frame banks cleaned after final QA verification. |

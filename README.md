@@ -9,16 +9,16 @@
 [![Live on Cloud Run](https://img.shields.io/badge/Cloud_Run-live-34A853?logo=googlecloud&logoColor=white)](https://ground-truth-fkxb2bf5qa-el.a.run.app)
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](ground-truth/pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)](ground-truth/src/ground_truth/main.py)
-[![tests](https://img.shields.io/badge/tests-35_passing_·_96%25_coverage-3FB950)](ground-truth/tests/)
+[![tests](https://img.shields.io/badge/tests-36_passing_·_96.5%25_coverage-3FB950)](ground-truth/tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](ground-truth/LICENSE)
 
-**[▶ Play it live](https://ground-truth-fkxb2bf5qa-el.a.run.app)** · **[🎬 Watch the 2-minute demo](pitch/demo/ground-truth-demo-light.mp4)** · **[How it works](#how-it-works)**
+**[▶ Play it live](https://ground-truth-fkxb2bf5qa-el.a.run.app)** · **[🎬 Watch the 2:16 demo](pitch/demo/ground-truth-demo-light.mp4)** · **[How it works](#how-it-works)**
 
 Each game, Gemini writes a new murder: a hidden minute-by-minute timeline, three suspects and the evidence left behind. Each suspect is a separate agent that knows only the moments they took part in or saw, plus a private secret, so innocent people lie too. You question them, pin contradicting statements on an evidence board, and earn a confession.
 
 > **Confessions can't be prompt-hacked.** A suspect only breaks after two of their lies are proven against the hidden timeline by a separate Checker agent. Until then, no question can push them past the stress cap.
 
-![Ground Truth title screen](docs/media/hero.webp)
+![Ground Truth interrogation room hero frame](docs/media/hero_studio_still.png)
 
 </div>
 
@@ -41,14 +41,19 @@ Each game, Gemini writes a new murder: a hidden minute-by-minute timeline, three
 
 ## See it play
 
-Recorded on the live Cloud Run app. Every line is a real `gemini-4-neon` call; the waits for Gemini are cut and marked "wait cut".
+Recorded on the live Cloud Run app. Every line is a real `gemini-4-neon` call; model waits are cut.
 
-| Question a suspect | Pin a lie | Earn the confession |
+| Live interrogation & motion | Pin a lie on the board | Checker contradiction proof |
 |:---:|:---:|:---:|
-| ![A suspect answers in character](docs/media/interrogation.gif) | ![The Checker proves a contradiction](docs/media/contradiction.gif) | ![The confession and the revealed timeline](docs/media/confession.gif) |
-| You type a question; the suspect answers in character, and the statement goes to the evidence board. | Pair a statement with evidence that contradicts it. The Checker rules against the hidden timeline: **PROVEN LIE**. | After two proven lies the suspect breaks. The real timeline and every secret are revealed. |
+| ![Live interrogation with breathing portrait and typewriter reply](docs/media/live_game_motion.gif) | ![Red string draws and LIE stamp slams on the board](docs/media/live_board_pin.gif) | ![Registered X-Ray and Technical Line Checker proof](docs/media/checker_xray_proof.gif) |
+| Breathing portrait crossfade, swaying lamp, typewriter suspect reply, and easing pulse meter — all GPU-composited (`prefers-reduced-motion` compliant). | Pair a spoken statement with contradicting evidence. Red string draws across the board and the `LIE` stamp locks in. | The Contradiction Checker verifies the pinned claim against the hidden timeline: **PROVEN LIE**. |
 
-Full demo (2:17): [`pitch/demo/ground-truth-demo-light.mp4`](pitch/demo/ground-truth-demo-light.mp4).
+| Studio cold open | 3D system architecture | Earned confession |
+|:---:|:---:|:---:|
+| ![Noir rain street and interrogation room cold open](docs/media/studio_noir_intro.gif) | ![3D glass architecture stack on the interrogation desk](docs/media/architecture_desk.gif) | ![The confession and the revealed timeline](docs/media/confession.gif) |
+| Five 1080p Blender 5.2 in-game cutscenes (`intro`, `twist`, `confession`, `wrong_suspect`, `room_loop`) with Skip/Esc and reduced-motion poster fallback. | Plain HTML/JS client → FastAPI on Cloud Run → four isolated `gemini-4-neon` agent roles on Vertex AI + Firestore. | After two proven lies the suspect breaks. The real hidden timeline and every secret come to light. |
+
+Full demo (`2:16`, 1080p `< 25 MB` light copy with burned-in captions and music/SFX): [`pitch/demo/ground-truth-demo-light.mp4`](pitch/demo/ground-truth-demo-light.mp4) (voiceover script & mixer in [`pitch/demo/VO_SCRIPT.md`](pitch/demo/VO_SCRIPT.md) and [`pitch/demo/add_voice.ps1`](pitch/demo/add_voice.ps1)).
 
 ## How a case plays
 
@@ -125,13 +130,11 @@ All eight screens, side by side: [`pitch/before-after/`](pitch/before-after/).
 
 ## Cinematics and art
 
-The story moments play as short films rendered in Blender 5.2 from code: built sets, rigged characters, rain and wet streets.
+The story moments play as five 1080p H.264 films rendered in Blender 5.2 from code (`intro`, `twist`, `confession`, `wrong_suspect`, and a seamless muted `room_loop` backdrop) with Skip, `Esc`, poster frames, and a static-still `prefers-reduced-motion` fallback.
 
-![The three suspects](docs/media/cast.webp)
-![Film sets: the street, the glass with a print, the lobby CCTV](docs/media/film-sets.webp)
-
-- **Films:** [`prototype/film/`](prototype/film/) builds every shot (MakeHuman/MPFB characters, Poly Haven props and textures, a synthesized rain bed, and a narrator voiced offline with Kokoro).
+- **Soundscape:** Quiet precinct room tone with a randomized passing-subway motif beneath the room (rumble, Doppler pitch glide, rail-joint clacks, brake squeal, synced lamp sway) and crisp UI foley via Web Audio — toggled via `Sound` (off by default, documented in [`web/assets/audio/SOURCES.md`](ground-truth/src/ground_truth/web/assets/audio/SOURCES.md)).
 - **2D art:** 53 noir illustrations made with a FLUX.2-dev pipeline from style references, then hand-picked: [`art/`](art/).
+- **Demo & direction docs:** Direction brief, voiceover cue sheet, and technical QA report live in [`pitch/demo/`](pitch/demo/).
 
 ## Quickstart
 
@@ -168,7 +171,7 @@ cd ground-truth
 uv run ruff format --check; uv run ruff check; uv run mypy; uv run pytest
 ```
 
-There are 35 tests at 96% line coverage, and a test run fails below 80%. Gemini is replaced by a fake in tests, so they need no key and no network. They cover:
+There are 36 tests at 96.5% line coverage, and a test run fails below 80%. Gemini is replaced by a fake in tests, so they need no key and no network. They cover:
 
 - the game engine, the HTTP API and the security headers;
 - suspect isolation and the confession rules;
