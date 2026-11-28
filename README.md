@@ -12,7 +12,7 @@
 [![tests](https://img.shields.io/badge/tests-36_passing_·_96.5%25_coverage-3FB950)](ground-truth/tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](ground-truth/LICENSE)
 
-**[▶ Play it live](https://ground-truth-fkxb2bf5qa-el.a.run.app)** · **[🎬 Watch the 2:16 demo](https://youtu.be/D5oGu568gPk)** · **[How it works](#how-it-works)**
+**[▶ Play it live](https://ground-truth-fkxb2bf5qa-el.a.run.app)** · **[🎬 Watch the 2:16 demo](https://youtu.be/D5oGu568gPk)** · **[📝 Kaggle writeup](https://www.kaggle.com/competitions/gemini-4-sprints-bangalore-edition/writeups/ground-truth-a-noir-interrogation-game-where-ever)** · **[How it works](#how-it-works)**
 
 Each game, Gemini writes a new murder: a hidden minute-by-minute timeline, three suspects and the evidence left behind. Each suspect is a separate agent that knows only the moments they took part in or saw, plus a private secret, so innocent people lie too. You question them, pin contradicting statements on an evidence board, and earn a confession.
 
